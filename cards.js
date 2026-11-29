@@ -593,6 +593,13 @@ const CARDS = [
     img: 'img/flowers/21_liliy_belye.webp',
     pack: 'flowers',
     rarity: 'common'
+  },
+  {
+    id: 'buket-georgin',
+    name: 'Букет с георгинами',
+    img: 'img/flowers/22_buket_georgin.webp',
+    pack: 'flowers',
+    rarity: 'common'
   }
 ];
 
