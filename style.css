@@ -819,7 +819,8 @@ html, body {
 }
 
 .card-back-note {
-  position: absolute; left: 16px; right: 16px; bottom: 20px;
+  position: absolute; left: 16px; right: 16px; top: 50%;
+  transform: translateY(-50%);
   z-index: 2;
   font-family: 'Caveat', cursive;
   font-size: clamp(19px, 6vw, 26px);
@@ -829,9 +830,8 @@ html, body {
   text-shadow: 0 2px 6px rgba(0,0,0,.5);
   pointer-events: none;
 }
-/* при надписи знак чуть поднимается, чтобы не толкаться с текстом */
-.card-back-inner.has-note .card-back-mark { transform: translateY(-18px); }
-.card-back-mark { transition: transform .25s ease; }
+/* при надписи значок в центре скрывается — надпись занимает его место */
+.card-back-inner.has-note .card-back-mark { display: none; }
 
 /* кнопка «Подарить другу» в оверлее карточки — под «Вернуть в галерею» */
 .card-gift-btn { margin-top: 10px; }
