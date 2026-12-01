@@ -600,6 +600,14 @@ const CARDS = [
     img: 'img/flowers/22_buket_georgin.webp',
     pack: 'flowers',
     rarity: 'common'
+  },
+  {
+    id: 'buket-pastelnyi',
+    name: 'Пастельный букет',
+    img: 'img/flowers/23_buket_pastelnyi.webp',
+    pack: 'flowers',
+    rarity: 'rare',
+    scene: 'pink2'
   }
 ];
 
