@@ -192,9 +192,10 @@ def main() -> None:
     start = int(args[3]) if len(args) > 3 else 1   # 4-й арг: с какого номера
     mode = args[2].lower() if len(args) > 2 else "wrap"
     if mode not in ("wrap", "keep", "inspired", "inspired2", "lush",
-                    "inspired3", "inspired4", "inspired5"):
+                    "inspired3", "inspired4", "inspired5", "inspired6",
+                    "inspired6b"):
         sys.exit("режимы: wrap | keep | inspired | inspired2 | inspired3 | "
-                 "lush | inspired4 | inspired5")
+                 "lush | inspired4 | inspired5 | inspired6 | inspired6b")
     if not src.exists():
         sys.exit(f"[ERROR] нет входа {src}")
     key = load_key()
@@ -349,6 +350,70 @@ def main() -> None:
             "green foliage. Every flower must look fresh and clean, soft "
             "pastel tones only. The bouquet is LUSH and airy, wide fan-like "
             "silhouette, standing perfectly upright. "
+            "Wrap the LOWER part in a clean matte WHITE paper wrap with a "
+            "pronounced V shape, slightly translucent, tied at the narrow "
+            "waist with a PLAIN WHITE SATIN RIBBON and a small neat bow "
+            "(completely plain, NO text, NO print). Several green stems "
+            "remain visible below the bottom edge of the wrap. NO hand, "
+            "NO person, NO arm, NO sleeve, NO text, NO logos, NO printed "
+            "tape on the paper. "
+            "Isolated on a SOLID FLAT pure magenta background (#FF00FF), "
+            "one single flat color, no gradients, no vignette, no shadows "
+            "on the backdrop, no floor, no checkerboard pattern."
+        )
+        images = [data_uri(src)]
+    elif mode == "inspired6":
+        # по мотивам ish_6 (женщина с ярким микс-букетом): те же цветы,
+        # но НЕ копия - другая композиция, без человека, без стикера
+        prompt = (
+            "Use the image ONLY as a palette and flower-type reference. "
+            "Do NOT copy its composition, angles or exact flower positions, "
+            "and do NOT include the person - build a NEW ORIGINAL designer "
+            "bouquet from the SAME kinds of flowers: three bright YELLOW "
+            "roses, a lilac-purple HYDRANGEA cluster, a tall lavender "
+            "DELPHINIUM spike, one coral-red RANUNCULUS-like garden bloom, "
+            "a few small PALE PINK spray roses, small lilac "
+            "carnations/statice, thin decorative RED branches, one "
+            "variegated striped green CALATHEA leaf and a touch of pale "
+            "pink raffia fiber. Every flower must look fresh and clean. "
+            "The bouquet is LUSH and airy with a lively color mix, "
+            "standing perfectly upright in a NEW arrangement different "
+            "from the reference: yellow roses distributed on different "
+            "heights, hydrangea low at the front. "
+            "Wrap the LOWER part in a clean matte WHITE paper wrap with a "
+            "pronounced V shape, slightly translucent, tied at the narrow "
+            "waist with a PLAIN WHITE SATIN RIBBON and a small neat bow "
+            "(completely plain, NO text, NO print). Several green stems "
+            "remain visible below the bottom edge of the wrap. NO hand, "
+            "NO person, NO arm, NO sleeve, NO text, NO logos, NO printed "
+            "tape on the paper. "
+            "Isolated on a SOLID FLAT pure magenta background (#FF00FF), "
+            "one single flat color, no gradients, no vignette, no shadows "
+            "on the backdrop, no floor, no checkerboard pattern."
+        )
+        images = [data_uri(src)]
+    elif mode == "inspired6b":
+        # inspired6 + доработка: никакого сухоцвета, торчащего за силуэт,
+        # вся рафия/паутина внутри силуэта букета
+        prompt = (
+            "Use the image ONLY as a palette and flower-type reference. "
+            "Do NOT copy its composition, angles or exact flower positions, "
+            "and do NOT include the person - build a NEW ORIGINAL designer "
+            "bouquet from the SAME kinds of flowers: three bright YELLOW "
+            "roses, a lilac-purple HYDRANGEA cluster, a tall lavender "
+            "DELPHINIUM spike, one coral-red RANUNCULUS-like garden bloom, "
+            "a few small PALE PINK spray roses, small lilac "
+            "carnations/statice, thin decorative RED branches, one "
+            "variegated striped green CALATHEA leaf and a touch of pale "
+            "pink raffia fiber. Every flower must look fresh and clean. "
+            "The bouquet is LUSH and airy with a lively color mix, "
+            "standing perfectly upright. STRICT SILHOUETTE RULE: NOTHING "
+            "sticks out beyond the overall bouquet silhouette - NO small "
+            "dried gray ball flowers, NO stray thin web fibers, NO dust "
+            "wisps outside the flowers; the pale pink raffia fiber lies "
+            "compact among the flowers, fully within the silhouette; all "
+            "outer edges belong to clean recognizable flowers, leaves or "
+            "the paper wrap only. "
             "Wrap the LOWER part in a clean matte WHITE paper wrap with a "
             "pronounced V shape, slightly translucent, tied at the narrow "
             "waist with a PLAIN WHITE SATIN RIBBON and a small neat bow "

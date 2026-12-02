@@ -608,6 +608,13 @@ const CARDS = [
     pack: 'flowers',
     rarity: 'rare',
     scene: 'pink2'
+  },
+  {
+    id: 'buket-yarkiy',
+    name: 'Яркий букет',
+    img: 'img/flowers/24_buket_yarkiy.webp',
+    pack: 'flowers',
+    rarity: 'common'
   }
 ];
 
