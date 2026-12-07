@@ -66,8 +66,8 @@ html, body {
 }
 #collection .icon-btn { margin-left: 0; }
 
-/* правый-верхний угол: «Коллекция», под ней «Подарок» — одинакового размера,
-   верхний ряд (счетчики) — на уровне «Коллекции» */
+/* правый-верхний угол: единственная кнопка «Коллекция» на уровне
+   верхнего ряда (счетчики) */
 .corner-btns {
   margin-left: auto;
   display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
@@ -761,7 +761,7 @@ html, body {
   background: rgba(18,16,26,.7); backdrop-filter: blur(4px);
 }
 
-/* ===== обмен: подарочные коды ===== */
+/* ===== подарок по ссылке (никаких подарочных кодов) ===== */
 .gift-view {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 12px; max-width: 340px; text-align: center;
@@ -769,29 +769,15 @@ html, body {
 .gift-view h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 21px; }
 .gift-cardname { margin: 0; font-size: 17px; font-weight: 700; color: var(--gold-hi); }
 .gift-warn { margin: 0; color: var(--danger); font-size: 14px; line-height: 1.35; }
-.gift-code {
-  font-size: 26px; font-weight: 800; letter-spacing: .06em; color: var(--ink);
-  background: var(--panel-2); border: 1px solid rgba(255,255,255,.14);
-  border-radius: 14px; padding: 12px 18px;
-}
 .gift-msg { min-height: 20px; margin: 0; font-size: 14px; color: var(--muted); }
 .gift-msg.err { color: var(--danger); }
 
-#gift-input {
-  width: 100%; max-width: 300px;
-  background: var(--panel-2); color: var(--ink);
-  border: 1px solid rgba(255,255,255,.14); border-radius: 12px;
-  padding: 12px 14px; font-size: 18px;
-  text-align: center; text-transform: uppercase; letter-spacing: .04em;
-}
-#gift-input:focus { outline: none; border-color: var(--accent); }
-
-/* поле «Надпись на рубашке» у дарителя (экран кода подарка) */
+/* поле «Надпись на рубашке» у дарителя (экран подтверждения) */
 #gift-note {
   width: 100%; max-width: 300px;
   background: var(--panel-2); color: var(--ink);
   border: 1px solid rgba(255,255,255,.14); border-radius: 12px;
-  padding: 12px 14px; font-size: 16px; margin-bottom: 10px;
+  padding: 12px 14px; font-size: 16px;
   font-family: 'Caveat', cursive;
 }
 #gift-note:focus { outline: none; border-color: var(--accent); }
@@ -833,7 +819,7 @@ html, body {
 /* при надписи значок в центре скрывается — надпись занимает его место */
 .card-back-inner.has-note .card-back-mark { display: none; }
 
-/* кнопка «Подарить другу» в оверлее карточки — под «Вернуть в галерею» */
+/* кнопка «Подарить» в оверлее карточки — под «Вернуть в галерею» */
 .card-gift-btn { margin-top: 10px; }
 
 /* ===== пак «Цветы»: Lottie-анимации как подарки в телеграме ===== */

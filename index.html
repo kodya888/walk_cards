@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="style.css?v=53">
+<link rel="stylesheet" href="style.css?v=54">
 </head>
 <body>
 
@@ -94,13 +94,12 @@
 
 <div id="map"></div>
 
-<!-- верхняя панель: счетчики слева, справа столбик — коллекция (крупнее) и под ней подарок -->
+<!-- верхняя панель: счетчики слева, справа столбик — коллекция (крупнее) -->
 <header id="topbar">
   <div class="stat"><span id="stat-walks">0</span><small>прогулок</small></div>
   <div class="stat"><span id="stat-cards">0</span><small>карточек</small></div>
   <div class="corner-btns">
     <button id="btn-collection" class="icon-btn" title="Коллекция">▦</button>
-    <button id="btn-gift" class="icon-btn" title="Подарок от друга">🎁</button>
   </div>
 </header>
 
@@ -140,7 +139,7 @@
   </div>
   <p class="tap-hint" id="card-hint">Нажми на карточку — она перевернётся</p>
   <button id="btn-card-ok" class="primary-btn">Забрать</button>
-  <button id="btn-card-gift" class="ghost-btn card-gift-btn hidden">Подарить другу 🎁</button>
+  <button id="btn-card-gift" class="ghost-btn card-gift-btn hidden">Подарить 🎁</button>
 </div>
 
 <!-- оверлей награды: до трёх карточек рубашкой вверх, открываются тапом -->
@@ -175,41 +174,25 @@
   </div>
 </div>
 
-<!-- обмен: подарочный код — подтверждение, выдача кода, ввод кода -->
+<!-- подарок: подтверждение и отправка по ссылке. Подарочных кодов нет —
+     подарок дарится только ссылкой, она открывается в приложении получателя. -->
 <div id="gift-overlay" class="overlay hidden">
   <div id="gift-confirm-view" class="gift-view">
     <h2>Подарить карточку?</h2>
     <p class="gift-cardname" id="gift-cardname"></p>
-    <p class="gift-warn hidden" id="gift-warn">Это твоя единственная — она уйдёт безвозвратно.
-      Найти снова сможешь только на прогулке!</p>
-    <button id="btn-gift-yes" class="primary-btn">Подарить 🎁</button>
+    <p class="gift-warn" id="gift-warn">Карточка уйдёт из твоей коллекции. Найти её снова
+      можно только на прогулке — собери или раздобыв заново.</p>
+    <input id="gift-note" type="text" maxlength="60" autocomplete="off"
+           placeholder="Надпись на рубашке — необязательно">
+    <button id="btn-gift-yes" class="primary-btn">Подтверждаю</button>
     <button id="btn-gift-no" class="ghost-btn">Отмена</button>
   </div>
 
-  <div id="gift-code-view" class="gift-view hidden">
+  <div id="gift-share-view" class="gift-view hidden">
     <h2>Подарок готов</h2>
     <p class="gift-cardname" id="gift-code-name"></p>
-    <div class="gift-code" id="gift-code"></div>
-    <input id="gift-note" class="gift-note-input" type="text" maxlength="60" autocomplete="off"
-           placeholder="Надпись на рубашке — напр.: С юбилеем!">
-    <p class="muted">Надпись увидит получатель на рубашке подарка — рукописным шрифтом.
-      Она едет только по ссылке, при передаче кодом не сохраняется.</p>
-    <p class="muted">Ссылка ведёт прямо на этот подарок: откроется красивый экран.
-      Для тех, у кого нет приложения, есть и код — через 🎁 наверху экрана.</p>
-    <button id="btn-gift-link" class="primary-btn">Ссылка-подарок 🎁</button>
-    <button id="btn-gift-copy" class="ghost-btn">Скопировать только код</button>
-    <button id="btn-gift-share" class="ghost-btn hidden">Поделиться…</button>
-    <button id="btn-gift-done" class="ghost-btn">Готово</button>
-  </div>
-
-  <div id="gift-input-view" class="gift-view hidden">
-    <h2>Подарок от друга</h2>
-    <p class="muted">Друг дарит тебе карточку — введи подарочный код.</p>
-    <input id="gift-input" type="text" autocapitalize="characters" autocomplete="off"
-           placeholder="ЧУДИКИ-7-АИСТ">
     <p class="gift-msg" id="gift-msg"></p>
-    <button id="btn-gift-accept" class="primary-btn">Получить</button>
-    <button id="btn-gift-cancel" class="ghost-btn">Позже</button>
+    <button id="btn-gift-share" class="primary-btn">Поделиться</button>
   </div>
 </div>
 
@@ -253,6 +236,6 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/lottie-web/lottie.min.js"></script>
 <script src="cards.js?v=33"></script>
-<script src="app.js?v=60"></script>
+<script src="app.js?v=61"></script>
 </body>
 </html>

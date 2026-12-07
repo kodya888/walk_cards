@@ -218,32 +218,23 @@ const els = {
   rewardHint: $('reward-hint'),
   btnRewardOk: $('btn-reward-ok'),
   btnCompleteOk: $('btn-complete-ok'),
-  btnGift: $('btn-gift'),
   btnCardGift: $('btn-card-gift'),
   giftOverlay: $('gift-overlay'),
   giftConfirmView: $('gift-confirm-view'),
-  giftCodeView: $('gift-code-view'),
-  giftInputView: $('gift-input-view'),
+  giftShareView: $('gift-share-view'),
   giftCardname: $('gift-cardname'),
   giftWarn: $('gift-warn'),
   giftCodeName: $('gift-code-name'),
-  giftCode: $('gift-code'),
-  giftInput: $('gift-input'),
+  giftNote: $('gift-note'),
   giftMsg: $('gift-msg'),
   btnGiftYes: $('btn-gift-yes'),
-  giftNote: $('gift-note'),
+  btnGiftNo: $('btn-gift-no'),
+  btnGiftShare: $('btn-gift-share'),
+  cardLottie: $('card-lottie'),
   cardBackInner: $('card-back-inner'),
   cardNote: $('card-note'),
   fgBackInner: $('fg-back-inner'),
   fgNote: $('fg-note'),
-  btnGiftNo: $('btn-gift-no'),
-  btnGiftCopy: $('btn-gift-copy'),
-  btnGiftShare: $('btn-gift-share'),
-  btnGiftDone: $('btn-gift-done'),
-  btnGiftAccept: $('btn-gift-accept'),
-  btnGiftCancel: $('btn-gift-cancel'),
-  cardLottie: $('card-lottie'),
-  btnGiftLink: $('btn-gift-link'),
   flowerGift: $('flower-gift'),
   fgTitle: $('fg-title'),
   fgSub: $('fg-sub'),
@@ -1070,12 +1061,13 @@ function shiftMe(distM, brg) {
   tick(true);
 }
 
-/* ---------------- обмен: подарочные коды ----------------
+/* ---------------- подарок по ссылке ----------------
 
-   Подарок по коду, без сервера: все 72 карточки вшиты в cards.js на
-   каждом телефоне, передаётся только номер. Код = «пак-номер-слово»
-   (ЧУДИКИ-7-АИСТ): номер внутри пака + контрольное слово, чтобы
-   ошибка при диктовке/перепечатке не дарила чужую карточку.
+   Подарок дарится только ссылкой, никаких подарочных кодов.
+   Внутри ссылка по-прежнему несёт код = «пак-номер-слово»
+   (ЧУДИКИ-7-АИСТ): все карточки вшиты в cards.js на каждом телефоне,
+   передаётся только номер. Получатель открывает ссылку — и подарок
+   сразу в приложении (экран получателя ниже).
    Подарил — карточка ушла (collection -1, вплоть до нуля): пак с
    дыркой снова начинает выпадать, «заработай заново». */
 
@@ -1137,7 +1129,8 @@ function decodeGiftCode(raw) {
   return { card };
 }
 
-let giftCard = null;   // карточка, чей код уже показан (она уже ушла)
+let giftCard = null;   // карточка, которую уже подарили (ссылка ещё не отправлена)
+let giftCodeStr = '';  // её внутренний код для ссылки
 
 /** Надпись на рубашке: пробелы схлопнуть, не длиннее 60 знаков. */
 const normalizeNote = raw => String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 60);
@@ -1151,16 +1144,15 @@ function setCardBackNote(innerEl, noteEl, text) {
 
 function showGiftView(v) {
   els.giftConfirmView.classList.toggle('hidden', v !== 'confirm');
-  els.giftCodeView.classList.toggle('hidden', v !== 'code');
-  els.giftInputView.classList.toggle('hidden', v !== 'input');
+  els.giftShareView.classList.toggle('hidden', v !== 'share');
   els.giftOverlay.classList.remove('hidden');
 }
 
 function openGiftConfirm(card) {
   giftCard = null;
-  const n = state.collection[card.id] || 0;
   els.giftCardname.textContent = '«' + card.name + '»';
-  els.giftWarn.classList.toggle('hidden', n > 1);
+  els.giftNote.value = '';          // чистое поле под новый подарок
+  els.giftMsg.textContent = '';
   showGiftView('confirm');
 }
 
@@ -1175,14 +1167,14 @@ function doGift(card) {
   }
   save();
   giftCard = card;
+  giftCodeStr = encodeGiftCode(card);
   els.giftCodeName.textContent = '«' + card.name + '»';
-  els.giftCode.textContent = encodeGiftCode(card);
-  els.giftNote.value = '';          // чистое поле под новый подарок
-  showGiftView('code');
+  els.giftMsg.textContent = '';
+  showGiftView('share');
   try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
 }
 
-/** Закрыть обмен. Если код был выдан — вернуть юзера в обновлённую галерею. */
+/** Закрыть обмен. Если карточка подарена — вернуть юзера в обновлённую галерею. */
 function closeGift() {
   els.giftOverlay.classList.add('hidden');
   if (!giftCard) return;
@@ -1203,11 +1195,13 @@ function giftCardLink(code) {
   return link;
 }
 
-function copyGiftLink() {
-  const link = giftCardLink(els.giftCode.textContent);
+function copyGiftLinkFallback(link) {
   const done = () => {
-    els.btnGiftLink.textContent = 'Ссылка скопирована ✓';
-    setTimeout(() => { els.btnGiftLink.textContent = 'Ссылка-подарок 🎁'; }, 1600);
+    els.btnGiftShare.textContent = 'Ссылка скопирована ✓';
+    setTimeout(() => {
+      els.btnGiftShare.textContent = 'Поделиться';
+      closeGift();
+    }, 1600);
   };
   const fallback = () => {
     const ta = document.createElement('textarea');
@@ -1222,70 +1216,19 @@ function copyGiftLink() {
   else fallback();
 }
 
-function copyGiftCode() {
-  const code = els.giftCode.textContent;
-  const done = () => {
-    els.btnGiftCopy.textContent = 'Скопировано ✓';
-    setTimeout(() => { els.btnGiftCopy.textContent = 'Скопировать код'; }, 1600);
-  };
-  const fallback = () => {
-    const ta = document.createElement('textarea');
-    ta.value = code;
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) {}
-    ta.remove();
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText)
-    navigator.clipboard.writeText(code).then(done).catch(fallback);
-  else fallback();
-}
-
+/** Поделиться подарком: нативное меню отправки, без него — копия ссылки. */
 function giftShare() {
-  const code = els.giftCode.textContent;
+  if (!giftCard) return;
+  const link = giftCardLink(giftCodeStr);
   const note = normalizeNote(els.giftNote.value);
   if (navigator.share) {
     navigator.share({
       title: 'Гуляю-собираю — подарок!',
-      text: 'Дарю тебе «' + (giftCard ? giftCard.name : 'подарок') + '»!' +
-            (note ? ' ' + note : ''),
-      url: giftCardLink(code)
-    }).catch(() => {});
+      text: 'Дарю тебе «' + giftCard.name + '»!' + (note ? ' ' + note : ''),
+      url: link
+    }).then(() => closeGift()).catch(() => {});
   } else {
-    copyGiftLink();
-  }
-}
-
-/* приём: разобрать код, отметить как принятый, выдать карточку */
-function acceptGiftDraft() {
-  const res = decodeGiftCode(els.giftInput.value);
-  const msg = els.giftMsg;
-  msg.className = 'gift-msg';
-  if (res.error) {
-    msg.textContent = res.error;
-    msg.classList.add('err');
-    return;
-  }
-  const canonical = encodeGiftCode(res.card);
-  if (state.giftsAccepted.includes(canonical)) {
-    msg.textContent = 'Такой подарок уже принимали на этом телефоне.';
-    msg.classList.add('err');
-    return;
-  }
-  const wasComplete = CARDS.every(c => (state.collection[c.id] || 0) > 0);
-  state.collection[res.card.id] = (state.collection[res.card.id] || 0) + 1;
-  state.order = (state.order || []).filter(id => id !== res.card.id);
-  state.order.push(res.card.id);
-  state.giftsAccepted.push(canonical);
-  save();
-  renderStats();
-  els.giftOverlay.classList.add('hidden');
-  els.giftInput.value = '';
-  msg.textContent = '';
-  try { if (navigator.vibrate) navigator.vibrate([90, 80, 90]); } catch (e) {}
-  showCard(res.card, false);
-  if (!wasComplete && CARDS.every(c => (state.collection[c.id] || 0) > 0)) {
-    pendingComplete = true;
+    copyGiftLinkFallback(link);
   }
 }
 
@@ -1306,11 +1249,9 @@ let gsLottie = null;      // анимация на полноэкранном «
 function openGiftScreen(code) {
   const res = decodeGiftCode(code);
   if (res.error || !res.card) {
-    // код из ссылки не читается — получатель введёт его руками
-    els.giftInput.value = code;
-    showGiftView('input');
-    els.giftMsg.textContent = 'Код из ссылки не читается — проверь вручную.';
-    els.giftMsg.classList.add('err');
+    // код из ссылки не читается — ручного ввода кодов больше нет:
+    // открываем обычное приложение без параметров, подарок придёт новой ссылкой
+    location.replace(location.pathname);
     return;
   }
   fgCard = res.card;
@@ -1474,23 +1415,11 @@ function bindUi() {
   els.btnCollectionClose.addEventListener('click', () => els.collection.classList.add('hidden'));
   els.btnCompleteOk.addEventListener('click', () => els.completeOverlay.classList.add('hidden'));
 
-  // обмен
-  els.btnGift.addEventListener('click', () => {
-    els.giftInput.value = '';
-    els.giftMsg.className = 'gift-msg';
-    els.giftMsg.textContent = '';
-    showGiftView('input');
-  });
-  els.btnGiftAccept.addEventListener('click', acceptGiftDraft);
-  els.giftInput.addEventListener('keydown', e => { if (e.key === 'Enter') acceptGiftDraft(); });
-  els.btnGiftCancel.addEventListener('click', closeGift);
+  // подарок: подтверждение и отправка ссылкой
   els.btnCardGift.addEventListener('click', () => { if (currentCard) openGiftConfirm(currentCard); });
   els.btnGiftYes.addEventListener('click', () => { if (currentCard) doGift(currentCard); });
   els.btnGiftNo.addEventListener('click', closeGift);
-  els.btnGiftCopy.addEventListener('click', copyGiftCode);
   els.btnGiftShare.addEventListener('click', giftShare);
-  els.btnGiftDone.addEventListener('click', closeGift);
-  els.btnGiftLink.addEventListener('click', copyGiftLink);
 
   // подарок по ссылке: экран получателя
   els.fgShell.addEventListener('click', fgTap);
@@ -1501,9 +1430,8 @@ function bindUi() {
     // подарок без «Забрать» не сохранится. Заглушка-перехватчик.
     if (e.target === els.flowerGift) e.stopPropagation();
   });
-  // «Поделиться» показываем, только если браузер умеет нативный шаринг
-  if (!navigator.share) els.btnGiftShare.classList.add('hidden');
-  else els.btnGiftShare.classList.remove('hidden');
+  // без нативного шаринга «Поделиться» просто копирует ссылку в буфер
+  els.btnGiftShare.classList.remove('hidden');
 
   els.btnSim350.addEventListener('click', () => {
     shiftMe(CFG.CIRCLE_R + 120, Math.random() * 360);
