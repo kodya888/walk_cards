@@ -618,14 +618,986 @@ const CARDS = [
   }
 ];
 
+/* === MUDROST-CARDS START (генератор: tools/mudrost_cards_gen.py) === */
+/* Мудрость «Мотиваторы»: 10 паков, 97 фраз. Сгенерировано
+   tools/mudrost_cards_gen.py — руками в этом блоке не править.
+   Ручные переносы: поле quote (пак 1, №61, №87); у остальных
+   quoteText — строки строит фиттер приложения по ширине шрифта.
+   drop: 'own' — отдельная ветка дропа, из прогулок не падают. */
+CARDS.push(
+  {
+    id: "mud1",
+    name: "Дорогу осилит идущий",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Дорогу осилит", "идущий"],
+    qs: 34,
+    crop: ["55%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud2",
+    name: "Чтобы дойти до цели, надо пре…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Чтобы дойти до цели,", "надо прежде всего идти."],
+    qs: 22,
+    author: "Оноре де Бальзак",
+    crop: ["30%", 1.16, "50% 0%"]
+  },
+  {
+    id: "mud3",
+    name: "Когда достигаешь цели, понима…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Когда достигаешь цели,", "понимаешь, что путь", "и был целью."],
+    qs: 23,
+    author: "Поль Валери",
+    crop: ["70%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud4",
+    name: "Не оборачивается тот, кто уст…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Не оборачивается", "тот, кто устремлен", "к звездам."],
+    qs: 28,
+    author: "Леонардо да Винчи",
+    crop: ["55%", 1.22, "50% 0%"]
+  },
+  {
+    id: "mud5",
+    name: "Начало — самая сложная часть…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Начало — самая", "сложная часть", "любой работы."],
+    qs: 34,
+    author: "Платон",
+    crop: ["24%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud6",
+    name: "Ты никогда не будешь «достато…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Ты никогда не будешь", "«достаточно» готов.", "Так что просто начни."],
+    qs: 24,
+    crop: ["66%", 1.2, "50% 0%"]
+  },
+  {
+    id: "mud7",
+    name: "Самый эффективный способ что…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Самый эффективный", "способ что-либо", "сделать — сделать это."],
+    qs: 23,
+    author: "Амелия Эрхарт",
+    crop: ["47%", 1.08, "50% 0%"]
+  },
+  {
+    id: "mud8",
+    name: "Два секрета успеха: 1. Начать…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Два секрета успеха:", "1. Начать", "2. Довести до конца"],
+    qs: 26,
+    crop: ["62%", 1.14, "50% 0%"]
+  },
+  {
+    id: "mud9",
+    name: "Делай, что можешь, с тем, что…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Делай, что можешь,", "с тем, что имеешь,", "там, где ты есть."],
+    qs: 28,
+    author: "Теодор Рузвельт",
+    crop: ["34%", 1.06, "50% 100%"]
+  },
+  {
+    id: "mud10",
+    name: "Из тысячи тех, кто говорит кр…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Из тысячи тех, кто", "говорит красиво,", "я выберу того,", "кто молча делает дела."],
+    qs: 23,
+    crop: ["55%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud11",
+    name: "Неудачная попытка в 100 раз л…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Неудачная попытка", "в 100 раз лучше", "бездействия."],
+    qs: 30,
+    crop: ["30%", 1.16, "50% 0%"]
+  },
+  {
+    id: "mud12",
+    name: "Ничто так сильно не разрушает…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Ничто так сильно", "не разрушает человека,", "как продолжительное", "бездействие."],
+    qs: 23,
+    author: "Аристотель",
+    crop: ["70%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud13",
+    name: "Боишься — не делай! Делаешь —…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Боишься — не делай!", "Делаешь — не бойся!"],
+    qs: 26,
+    crop: ["55%", 1.22, "50% 0%"]
+  },
+  {
+    id: "mud14",
+    name: "Страх останавливает действие…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Страх останавливает", "действие. Действие", "останавливает страх."],
+    qs: 25,
+    crop: ["24%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud15",
+    name: "Раз уж начал — побеждай!",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Раз уж начал —", "побеждай!"],
+    qs: 34,
+    crop: ["66%", 1.2, "50% 0%"]
+  },
+  {
+    id: "mud16",
+    name: "Кто не стучится — тому не отк…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Кто не стучится —", "тому не открывают.", "Кто не пробует —", "у того не получается."],
+    qs: 24,
+    crop: ["47%", 1.08, "50% 0%"]
+  },
+  {
+    id: "mud17",
+    name: "Неудача — это просто возможно…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Неудача — это", "просто возможность", "начать снова.", "Но уже более мудро."],
+    qs: 26,
+    author: "Генри Форд",
+    crop: ["62%", 1.14, "50% 0%"]
+  },
+  {
+    id: "mud18",
+    name: "Успех — это когда ты девять р…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Успех — это когда", "ты девять раз упал,", "но десять раз поднялся"],
+    qs: 23,
+    crop: ["34%", 1.06, "50% 100%"]
+  },
+  {
+    id: "mud19",
+    name: "Капля точит камень не силой…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Капля точит камень", "не силой,", "а частым падением."],
+    qs: 28,
+    crop: ["55%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud20",
+    name: "Тот, который передвигает горы…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Тот, который", "передвигает горы,", "сначала убирает", "маленькие камешки"],
+    qs: 30,
+    author: "Конфуций",
+    crop: ["30%", 1.16, "50% 0%"]
+  },
+  {
+    id: "mud21",
+    name: "Целым овладевают по частям",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Целым овладевают", "по частям"],
+    qs: 31,
+    author: "Луций Анней Сенека",
+    crop: ["70%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud22",
+    name: "Если нет ветра, беритесь за в…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Если нет ветра,", "беритесь за вёсла"],
+    qs: 30,
+    author: "латинская пословица",
+    crop: ["55%", 1.22, "50% 0%"]
+  },
+  {
+    id: "mud23",
+    name: "Кто сильно желает подняться н…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Кто сильно желает", "подняться наверх,", "тот придумает лестницу"],
+    qs: 23,
+    author: "японская пословица",
+    crop: ["24%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud24",
+    name: "Не опускай руки. Так сложнее…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Не опускай руки.", "Так сложнее", "дотянуться до вершин"],
+    qs: 25,
+    crop: ["66%", 1.2, "50% 0%"]
+  },
+  {
+    id: "mud25",
+    name: "Делай сегодня то, что другие…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost1",
+    rarity: "common",
+    quote: ["Делай сегодня то,", "что другие не хотят.", "Завтра будешь жить так,", "как другие не могут."],
+    qs: 22,
+    crop: ["47%", 1.08, "50% 0%"]
+  },
+  {
+    id: "mud26",
+    name: "Если хочешь добиться успеха…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "Если хочешь добиться успеха, продолжай верить в себя и тогда, когда в тебя уже никто не верит.",
+    author: "Авраам Линкольн",
+    crop: ["62%", 1.14, "50% 0%"]
+  },
+  {
+    id: "mud27",
+    name: "Победи себя и победишь тысячи…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "Победи себя и победишь тысячи битв",
+    author: "Будда",
+    crop: ["34%", 1.06, "50% 100%"]
+  },
+  {
+    id: "mud28",
+    name: "Тот может, кто думает, что мо…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "Тот может, кто думает, что может.",
+    author: "Будда",
+    crop: ["55%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud29",
+    name: "Если хочешь изменить мир, изм…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "Если хочешь изменить мир, изменись сам.",
+    author: "Махатма Ганди",
+    crop: ["30%", 1.16, "50% 0%"]
+  },
+  {
+    id: "mud30",
+    name: "Дисциплина — это решение дела…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "Дисциплина — это решение делать то, чего очень не хочется, чтобы достичь того, чего очень хочется.",
+    crop: ["70%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud31",
+    name: "За 21 день формируется привыч…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "За 21 день формируется привычка",
+    crop: ["55%", 1.22, "50% 0%"]
+  },
+  {
+    id: "mud32",
+    name: "Тренируйся. Не ищи отговорок…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "Тренируйся. Не ищи отговорок. Единственный человек, мешающий тебе — это ты сам.",
+    crop: ["24%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud33",
+    name: "Тренировка — лучшее место, чт…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "Тренировка — лучшее место, чтобы привести мысли в порядок.",
+    crop: ["66%", 1.2, "50% 0%"]
+  },
+  {
+    id: "mud34",
+    name: "Нужно быть лучше, чем вчера…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "Нужно быть лучше, чем вчера. А не лучше, чем другие.",
+    crop: ["47%", 1.08, "50% 0%"]
+  },
+  {
+    id: "mud35",
+    name: "Не сравнивай свое начало с чь…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "Не сравнивай свое начало с чьей-то серединой",
+    author: "Джон Эйкафф",
+    crop: ["62%", 1.14, "50% 0%"]
+  },
+  {
+    id: "mud36",
+    name: "Построй себя сам. Развивайся…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "Построй себя сам. Развивайся. Это всех раздражает",
+    crop: ["34%", 1.06, "50% 100%"]
+  },
+  {
+    id: "mud37",
+    name: "Побеждает в этой жизни только…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost2",
+    rarity: "common",
+    quoteText: "Побеждает в этой жизни только тот, кто победил самого себя. Кто победил свой страх, свою лень и свою неуверенность.",
+    crop: ["55%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud38",
+    name: "Только те, кто предпринимают…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost3",
+    rarity: "common",
+    quoteText: "Только те, кто предпринимают абсурдные попытки, смогут достичь невозможного.",
+    author: "Альберт Эйнштейн",
+    crop: ["30%", 1.16, "50% 0%"]
+  },
+  {
+    id: "mud39",
+    name: "Пока выбор не сделан, все на…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost3",
+    rarity: "common",
+    quoteText: "Пока выбор не сделан, все на свете возможно.",
+    author: "«Господин Никто»",
+    crop: ["70%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud40",
+    name: "Никогда не поздно стать тем…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost3",
+    rarity: "common",
+    quoteText: "Никогда не поздно стать тем, кем тебе хочется.",
+    author: "Джордж Элиот",
+    crop: ["55%", 1.22, "50% 0%"]
+  },
+  {
+    id: "mud41",
+    name: "Если что-то и стоит делать, т…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost3",
+    rarity: "common",
+    quoteText: "Если что-то и стоит делать, то только то, что принято считать невозможным.",
+    author: "Оскар Уайльд",
+    crop: ["24%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud42",
+    name: "Бедный человек не тот, у кото…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost3",
+    rarity: "common",
+    quoteText: "Бедный человек не тот, у которого нет ни гроша в кармане, а тот, у которого нет мечты.",
+    author: "Сократ",
+    crop: ["66%", 1.2, "50% 0%"]
+  },
+  {
+    id: "mud43",
+    name: "Если вы можете об этом мечтат…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost3",
+    rarity: "common",
+    quoteText: "Если вы можете об этом мечтать, значит и сделать это тоже сможете!",
+    author: "Уолт Дисней",
+    crop: ["47%", 1.08, "50% 0%"]
+  },
+  {
+    id: "mud44",
+    name: "Если вы не строите свою мечту…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost3",
+    rarity: "common",
+    quoteText: "Если вы не строите свою мечту, кто-нибудь обязательно наймет вас строить свою",
+    crop: ["62%", 1.14, "50% 0%"]
+  },
+  {
+    id: "mud45",
+    name: "Глупо, когда у тебя есть шанс…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost3",
+    rarity: "common",
+    quoteText: "Глупо, когда у тебя есть шанс все изменить, а ты боишься.",
+    crop: ["34%", 1.06, "50% 100%"]
+  },
+  {
+    id: "mud46",
+    name: "Не бойся перемен. Иначе мечты…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost3",
+    rarity: "common",
+    quoteText: "Не бойся перемен. Иначе мечты так и останутся мечтами",
+    crop: ["55%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud47",
+    name: "Сделай свои мечты сильнее сво…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost3",
+    rarity: "common",
+    quoteText: "Сделай свои мечты сильнее своих страхов",
+    crop: ["30%", 1.16, "50% 0%"]
+  },
+  {
+    id: "mud48",
+    name: "Никогда не отказывайтесь от т…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost3",
+    rarity: "common",
+    quoteText: "Никогда не отказывайтесь от того, что заставляет ваши глаза сиять.",
+    crop: ["70%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud49",
+    name: "Когда вам покажется, что цель…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost4",
+    rarity: "common",
+    quoteText: "Когда вам покажется, что цель недостижима, не изменяйте цель — изменяйте свой план действий",
+    author: "Конфуций",
+    crop: ["55%", 1.22, "50% 0%"]
+  },
+  {
+    id: "mud50",
+    name: "Найди цель, ресурсы найдутся",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost4",
+    rarity: "common",
+    quoteText: "Найди цель, ресурсы найдутся",
+    author: "Махатма Ганди",
+    crop: ["24%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud51",
+    name: "Жизнь задыхается без цели.",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost4",
+    rarity: "common",
+    quoteText: "Жизнь задыхается без цели.",
+    author: "Фёдор Михайлович Достоевский",
+    crop: ["66%", 1.2, "50% 0%"]
+  },
+  {
+    id: "mud52",
+    name: "Если план не работает — помен…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost4",
+    rarity: "common",
+    quoteText: "Если план не работает — поменяй план. Но никогда не меняй цель.",
+    crop: ["47%", 1.08, "50% 0%"]
+  },
+  {
+    id: "mud53",
+    name: "Поставь себе цель и добейся е…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost4",
+    rarity: "common",
+    quoteText: "Поставь себе цель и добейся ее за 60 дней",
+    crop: ["62%", 1.14, "50% 0%"]
+  },
+  {
+    id: "mud54",
+    name: "Есть желание — будут возможно…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost4",
+    rarity: "common",
+    quoteText: "Есть желание — будут возможности. Будут действия — появится результат.",
+    crop: ["34%", 1.06, "50% 100%"]
+  },
+  {
+    id: "mud55",
+    name: "Ты никогда не проигрываешь. Т…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost4",
+    rarity: "common",
+    quoteText: "Ты никогда не проигрываешь. Ты либо побеждаешь, либо учишься.",
+    crop: ["55%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud56",
+    name: "Жизнь — это задача, которую н…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost4",
+    rarity: "common",
+    quoteText: "Жизнь — это задача, которую никто не решил без ошибок.",
+    crop: ["30%", 1.16, "50% 0%"]
+  },
+  {
+    id: "mud57",
+    name: "Чем упорнее ты работаешь, тем…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost4",
+    rarity: "common",
+    quoteText: "Чем упорнее ты работаешь, тем удачливей ты становишься.",
+    crop: ["70%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud58",
+    name: "Искусство быть счастливым зак…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost5",
+    rarity: "common",
+    quoteText: "Искусство быть счастливым заключается в способности находить счастье в простых вещах",
+    author: "Генри Уорд Бичер",
+    crop: ["55%", 1.22, "50% 0%"]
+  },
+  {
+    id: "mud59",
+    name: "Не гоняйся за счастьем. Оно в…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost5",
+    rarity: "common",
+    quoteText: "Не гоняйся за счастьем. Оно всегда находится в тебе самом.",
+    author: "Пифагор",
+    crop: ["24%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud60",
+    name: "Если каждое утро вы будете пр…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost5",
+    rarity: "common",
+    quoteText: "Если каждое утро вы будете просыпаться с мыслью о том, что сегодня обязательно произойдет что-то хорошее, так и будет.",
+    author: "Уилл Смит",
+    crop: ["66%", 1.2, "50% 0%"]
+  },
+  {
+    id: "mud61",
+    name: "7 чудес света: 1. Видеть 2. С…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost5",
+    rarity: "common",
+    quote: ["7 чудес света:", "1. Видеть", "2. Слышать", "3. Говорить", "4. Чувствовать", "5. Думать", "6. Радоваться", "7. Любить"],
+    qs: 24,
+    crop: ["47%", 1.08, "50% 0%"]
+  },
+  {
+    id: "mud62",
+    name: "А ведь из маленьких радостей…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost5",
+    rarity: "common",
+    quoteText: "А ведь из маленьких радостей можно сколотить вполне приличное счастье.",
+    crop: ["62%", 1.14, "50% 0%"]
+  },
+  {
+    id: "mud63",
+    name: "Делай то, что любишь. Люби то…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost5",
+    rarity: "common",
+    quoteText: "Делай то, что любишь. Люби то, что делаешь",
+    crop: ["34%", 1.06, "50% 100%"]
+  },
+  {
+    id: "mud64",
+    name: "Радуйся всему, что у тебя ест…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost5",
+    rarity: "common",
+    quoteText: "Радуйся всему, что у тебя есть и стремись к лучшему",
+    crop: ["55%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud65",
+    name: "Счастье не приходит. Приходит…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost5",
+    rarity: "common",
+    quoteText: "Счастье не приходит. Приходит умение его видеть.",
+    crop: ["30%", 1.16, "50% 0%"]
+  },
+  {
+    id: "mud66",
+    name: "Ты — молодец! Даже если никто…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost6",
+    rarity: "common",
+    quoteText: "Ты — молодец! Даже если никто тебе этого не сказал.",
+    crop: ["70%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud67",
+    name: "У тебя все получится!",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost6",
+    rarity: "common",
+    quoteText: "У тебя все получится!",
+    crop: ["55%", 1.22, "50% 0%"]
+  },
+  {
+    id: "mud68",
+    name: "Ты лучший из лучших — ты сдел…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost6",
+    rarity: "common",
+    quoteText: "Ты лучший из лучших — ты сделал это!",
+    crop: ["24%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud69",
+    name: "Цели достигнуты! Я благодарю…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost6",
+    rarity: "common",
+    quoteText: "Цели достигнуты! Я благодарю себя за это.",
+    crop: ["66%", 1.2, "50% 0%"]
+  },
+  {
+    id: "mud70",
+    name: "Надеюсь, ты выиграешь в той в…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost6",
+    rarity: "common",
+    quoteText: "Надеюсь, ты выиграешь в той войне, о которой никому не говоришь.",
+    crop: ["47%", 1.08, "50% 0%"]
+  },
+  {
+    id: "mud71",
+    name: "Время не любит, когда его тра…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost7",
+    rarity: "common",
+    quoteText: "Время не любит, когда его тратят впустую.",
+    author: "Генри Форд",
+    crop: ["62%", 1.14, "50% 0%"]
+  },
+  {
+    id: "mud72",
+    name: "Человек находит время для все…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost7",
+    rarity: "common",
+    quoteText: "Человек находит время для всего, что он действительно хочет.",
+    author: "Фёдор Михайлович Достоевский",
+    crop: ["34%", 1.06, "50% 100%"]
+  },
+  {
+    id: "mud73",
+    name: "Все приходит в свое время для…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost7",
+    rarity: "common",
+    quoteText: "Все приходит в свое время для тех, кто умеет ждать.",
+    author: "Оноре де Бальзак",
+    crop: ["55%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud74",
+    name: "Каждое мгновение жизни — это…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost7",
+    rarity: "common",
+    quoteText: "Каждое мгновение жизни — это возможность.",
+    author: "Габриэль Гарсиа Маркес",
+    crop: ["30%", 1.16, "50% 0%"]
+  },
+  {
+    id: "mud75",
+    name: "Будущее — сумма того, как ты…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost7",
+    rarity: "common",
+    quoteText: "Будущее — сумма того, как ты проводишь каждый свой день в настоящем",
+    crop: ["70%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud76",
+    name: "Стремись не к тому, чтобы доб…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost8",
+    rarity: "common",
+    quoteText: "Стремись не к тому, чтобы добиться успеха, а к тому, чтобы твоя жизнь имела смысл.",
+    author: "Альберт Эйнштейн",
+    crop: ["55%", 1.22, "50% 0%"]
+  },
+  {
+    id: "mud77",
+    name: "Счастливая жизнь начинается с…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost8",
+    rarity: "common",
+    quoteText: "Счастливая жизнь начинается со спокойствия ума.",
+    author: "Марк Туллий Цицерон",
+    crop: ["24%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud78",
+    name: "Стяжи дух мирен, и вокруг теб…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost8",
+    rarity: "common",
+    quoteText: "Стяжи дух мирен, и вокруг тебя спасутся тысячи",
+    author: "Серафим Саровский",
+    crop: ["66%", 1.2, "50% 0%"]
+  },
+  {
+    id: "mud79",
+    name: "Природа никогда не спешит, но…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost8",
+    rarity: "common",
+    quoteText: "Природа никогда не спешит, но всегда успевает.",
+    author: "Лао-Цзы",
+    crop: ["47%", 1.08, "50% 0%"]
+  },
+  {
+    id: "mud80",
+    name: "Не засоряйте свою память обид…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost8",
+    rarity: "common",
+    quoteText: "Не засоряйте свою память обидами, а то там может просто не остаться места для прекрасных мгновений.",
+    author: "Фёдор Михайлович Достоевский",
+    crop: ["62%", 1.14, "50% 0%"]
+  },
+  {
+    id: "mud81",
+    name: "Когда внутри тебя тишина, то…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost8",
+    rarity: "common",
+    quoteText: "Когда внутри тебя тишина, то шум снаружи не имеет значения.",
+    crop: ["34%", 1.06, "50% 100%"]
+  },
+  {
+    id: "mud82",
+    name: "Есть преступления хуже, чем с…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost9",
+    rarity: "common",
+    quoteText: "Есть преступления хуже, чем сжигать книги. Например — не читать их.",
+    author: "Рэй Брэдбери",
+    crop: ["55%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud83",
+    name: "Чтение делает человека знающи…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost9",
+    rarity: "common",
+    quoteText: "Чтение делает человека знающим. Беседа — находчивым, а привычка записывать — точным.",
+    author: "Фрэнсис Бэкон",
+    crop: ["30%", 1.16, "50% 0%"]
+  },
+  {
+    id: "mud84",
+    name: "Любить чтение — это обмениват…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost9",
+    rarity: "common",
+    quoteText: "Любить чтение — это обменивать часы скуки, неизбежные в жизни, на часы большого наслаждения",
+    author: "Цицерон",
+    crop: ["70%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud85",
+    name: "Как же ты меркантилен, мой др…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost9",
+    rarity: "common",
+    quoteText: "Как же ты меркантилен, мой друг. Запомни: все, что можно купить за деньги — уже дешево!",
+    author: "Джордж Бернард Шоу",
+    crop: ["55%", 1.22, "50% 0%"]
+  },
+  {
+    id: "mud86",
+    name: "Опустоши свой кошелек, чтобы…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost9",
+    rarity: "common",
+    quoteText: "Опустоши свой кошелек, чтобы наполнить голову. И она наполнит твой кошелек многократно.",
+    author: "персидская пословица",
+    crop: ["24%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud87",
+    name: "Найди потребность и удовлетво…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost9",
+    rarity: "common",
+    quote: ["Найди потребность", "и удовлетвори ее:", "5 слов, которые", "сделают тебя богатым"],
+    qs: 25,
+    crop: ["66%", 1.2, "50% 0%"]
+  },
+  {
+    id: "mud88",
+    name: "Можешь ударить меня правдой…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost9",
+    rarity: "common",
+    quoteText: "Можешь ударить меня правдой. Но никогда не жалей меня ложью.",
+    author: "Джек Николсон",
+    crop: ["47%", 1.08, "50% 0%"]
+  },
+  {
+    id: "mud89",
+    name: "Учись говорить нет",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost9",
+    rarity: "common",
+    quoteText: "Учись говорить нет",
+    crop: ["62%", 1.14, "50% 0%"]
+  },
+  {
+    id: "mud90",
+    name: "Не говори может быть, если хо…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost9",
+    rarity: "common",
+    quoteText: "Не говори может быть, если хочешь сказать нет.",
+    crop: ["34%", 1.06, "50% 100%"]
+  },
+  {
+    id: "mud91",
+    name: "Если Бог будет на первом мест…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost10",
+    rarity: "common",
+    quoteText: "Если Бог будет на первом месте, то все остальное будет на своем.",
+    author: "Блаж. Августин",
+    crop: ["55%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud92",
+    name: "Если вы хотите осчастливить в…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost10",
+    rarity: "common",
+    quoteText: "Если вы хотите осчастливить весь мир, идите домой и любите свою семью.",
+    author: "Мать Тереза",
+    crop: ["30%", 1.16, "50% 0%"]
+  },
+  {
+    id: "mud93",
+    name: "Если ребенок в беде, закрой р…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost10",
+    rarity: "common",
+    quoteText: "Если ребенок в беде, закрой рот и раскрой объятия.",
+    author: "итальянская пословица",
+    crop: ["70%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud94",
+    name: "Сделай жизнь вокруг себя крас…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost10",
+    rarity: "common",
+    quoteText: "Сделай жизнь вокруг себя красивой. И пусть каждый человек почувствует, что встреча с тобой — это дар.",
+    author: "Ошо",
+    crop: ["55%", 1.22, "50% 0%"]
+  },
+  {
+    id: "mud95",
+    name: "Сколько в человеке доброты, с…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost10",
+    rarity: "common",
+    quoteText: "Сколько в человеке доброты, столько в нем и жизни.",
+    author: "Ральф Уолдо Эмерсон",
+    crop: ["24%", 1.0, "50% 0%"]
+  },
+  {
+    id: "mud96",
+    name: "Одно доброе слово может согре…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost10",
+    rarity: "common",
+    quoteText: "Одно доброе слово может согревать три зимних месяца",
+    author: "японская пословица",
+    crop: ["66%", 1.2, "50% 0%"]
+  },
+  {
+    id: "mud97",
+    name: "Ты можешь изменить мир, заста…",
+    img: "img/mudrost/elbrus.webp",
+    pack: "mudrost10",
+    rarity: "common",
+    quoteText: "Ты можешь изменить мир, заставив другого человека улыбнуться. Может, не весь мир, но его мир — точно.",
+    crop: ["47%", 1.08, "50% 0%"]
+  }
+);
+/* === MUDROST-CARDS END === */
+
 /* Коллекции (паки) в порядке показа в галерее. */
+/* === MUDROST-PACKS START === */
 const PACKS = [
   { key: 'gorod',   title: 'Чудики' },
   { key: 'lisa',    title: 'Лисичка.Осень' },
   { key: 'zima',    title: 'Лис.Зима' },
   { key: 'kot',     title: 'Озорной кот' },
-  { key: 'flowers', title: 'Цветы' }
+  { key: 'flowers', title: 'Цветы' },
+  { key: 'mudrost1', title: "Дорогу осилит идущий", brand: 'МОТИВАТОРЫ', drop: 'own' },
+  { key: 'mudrost2', title: "Победи себя", brand: 'МОТИВАТОРЫ', drop: 'own' },
+  { key: 'mudrost3', title: "Мечтай смело", brand: 'МОТИВАТОРЫ', drop: 'own' },
+  { key: 'mudrost4', title: "Цель и упорство", brand: 'МОТИВАТОРЫ', drop: 'own' },
+  { key: 'mudrost5', title: "Простые радости", brand: 'МОТИВАТОРЫ', drop: 'own' },
+  { key: 'mudrost6', title: "Ты — молодец", brand: 'МОТИВАТОРЫ', drop: 'own' },
+  { key: 'mudrost7', title: "Здесь и сейчас", brand: 'МОТИВАТОРЫ', drop: 'own' },
+  { key: 'mudrost8', title: "Тишина в себе", brand: 'МОТИВАТОРЫ', drop: 'own' },
+  { key: 'mudrost9', title: "Ценности", brand: 'МОТИВАТОРЫ', drop: 'own' },
+  { key: 'mudrost10', title: "Доброта рядом", brand: 'МОТИВАТОРЫ', drop: 'own' },
 ];
+/* === MUDROST-PACKS END === */
 const PACK_BY_KEY = Object.fromEntries(PACKS.map(p => [p.key, p]));
 
 const CARD_BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
@@ -660,8 +1632,11 @@ function pickRewards(mode, frac = 0) {
     return pool[Math.floor(Math.random() * pool.length)];
   };
 
-  // паки, где остались несобранные карточки, в случайном порядке
+  // паки, где остались несобранные карточки, в случайном порядке.
+  // Паки с drop:'own' (мудрость) — отдельная ветка дропа: из обычных
+  // прогулок не падают, только из своего источника
   const packs = [...new Set(CARDS.map(c => c.pack || 'gorod'))]
+    .filter(p => !(PACK_BY_KEY[p] && PACK_BY_KEY[p].drop === 'own'))
     .filter(p => CARDS.some(c => (c.pack || 'gorod') === p && notOwned(c)))
     .sort(() => Math.random() - 0.5);
 
