@@ -899,3 +899,101 @@ html, body {
   font-size: 22px; font-weight: 600; color: var(--ink); text-align: center;
 }
 .gs-back { max-width: 260px; margin-top: 10px; }
+
+/* ===== паки «Мотиваторы» (мудрость): цитатные карточки =====
+   Верстка — эталон пака 1 (otladka/mudrost, превью g04): фото Эльбруса
+   на всю карточку, скрим, цитата Cormorant 550 в небе, автор Montserrat.
+   app.js рисует сцену в «дизайн-коробке» 300×450 и масштабирует целиком. */
+@font-face {
+  font-family: 'Cormorant';
+  src: url('fonts/cormorant_mudrost.woff2') format('woff2');
+  font-weight: 300 700; font-display: swap;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('fonts/montserrat_mudrost.woff2') format('woff2');
+  font-weight: 100 900; font-display: swap;
+}
+
+/* лицо цитатной карточки: сцена занимает все карточку */
+.card-front.quote-face { padding: 0; background: #141126; }
+.quote-face .card-scene {
+  position: absolute; inset: 0; display: block; padding: 0; min-height: 0;
+}
+.quote-face .card-no {
+  color: #fffdf7; text-shadow: 0 1px 4px rgba(0,0,0,.65); z-index: 2;
+}
+.quote-face .card-rarity {
+  position: absolute; bottom: 8px; left: 0; right: 0; padding-bottom: 0;
+  text-align: center;
+  color: #fffdf7; opacity: .92; text-shadow: 0 1px 5px rgba(0,0,0,.7); z-index: 2;
+}
+
+.quote-scene { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.quote-scene-in {
+  position: absolute; left: 50%; top: 50%;
+  width: 300px; height: 450px;   /* дизайн-размер эталона */
+}
+.quote-scene-in img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.quote-scene-in .scrim {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(150% 46% at 50% 26%, rgba(28,17,24,.30), rgba(28,17,24,0) 64%),
+    linear-gradient(180deg, rgba(28,17,24,.36) 0%, rgba(28,17,24,.06) 24%,
+                    rgba(28,17,24,0) 44%, rgba(13,10,20,.46) 100%);
+}
+.quote-scene-in .qblock {
+  position: absolute; left: 28px; right: 28px; top: 27%;
+  text-align: center; transform: translateY(-50%);
+}
+.quote-scene-in .quote {
+  font-family: 'Cormorant', Georgia, serif; font-weight: 550;
+  line-height: 1.2; letter-spacing: .01em; color: #fffdf7;
+  text-shadow: 0 2px 18px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.35);
+}
+.quote-scene-in .author {
+  margin-top: 17px; font-family: 'Montserrat', sans-serif;
+  font-size: 9.5px; font-weight: 600; letter-spacing: .26em;
+  text-transform: uppercase; color: #ffd98a; opacity: .95;
+  text-shadow: 0 1px 8px rgba(0,0,0,.7);
+}
+
+/* мини-карточка галереи: цитата во всю карточку, № плашкой */
+.mini-card.quote-mini { padding: 0; gap: 0; }
+.mini-card.quote-mini .mini-scene { position: absolute; inset: 0; display: block; }
+.mini-card.quote-mini .mini-no {
+  position: absolute; left: 0; right: 0; bottom: 4px; width: max-content;
+  margin: 0 auto; z-index: 2; color: #fffdf7;
+  background: rgba(13,10,20,.5); padding: 1px 6px; border-radius: 999px;
+}
+
+/* бренд «МОТИВАТОРЫ»: надзаголовок мелко над названием пака */
+.pack-tile-info .pack-brand {
+  color: var(--gold-hi); font-size: 9.5px; font-weight: 700;
+  letter-spacing: .24em; text-transform: uppercase;
+}
+.collection-head h2 .coll-brand {
+  display: block; font-size: 10.5px; font-weight: 700;
+  letter-spacing: .24em; color: var(--gold-hi); opacity: .85;
+  margin-bottom: 1px; line-height: 1.1;
+}
+
+/* ===== рубашки паков «Мотиваторы» =====
+   Один знак (две вершины и тропа), у каждого пака своё поле. */
+.card-back[data-pack^="mudrost"] .card-back-mark::before {
+  -webkit-mask-image: url("img/backs/mudrost_logo.svg");
+  mask-image: url("img/backs/mudrost_logo.svg");
+  -webkit-mask-size: 82%; mask-size: 82%;
+}
+.card-back[data-pack="mudrost1"]  { --back-field: #2f5d50; --mark-ink: #2f5d50; }
+.card-back[data-pack="mudrost2"]  { --back-field: #8a3b2b; --mark-ink: #8a3b2b; }
+.card-back[data-pack="mudrost3"]  { --back-field: #4c4370; --mark-ink: #4c4370; }
+.card-back[data-pack="mudrost4"]  { --back-field: #a3742c; --mark-ink: #a3742c; }
+.card-back[data-pack="mudrost5"]  { --back-field: #7d8a3b; --mark-ink: #7d8a3b; }
+.card-back[data-pack="mudrost6"]  { --back-field: #9c4270; --mark-ink: #9c4270; }
+.card-back[data-pack="mudrost7"]  { --back-field: #37666b; --mark-ink: #37666b; }
+.card-back[data-pack="mudrost8"]  { --back-field: #556f8a; --mark-ink: #556f8a; }
+.card-back[data-pack="mudrost9"]  { --back-field: #8f5a2f; --mark-ink: #8f5a2f; }
+.card-back[data-pack="mudrost10"] { --back-field: #5f3f5d; --mark-ink: #5f3f5d; }

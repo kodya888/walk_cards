@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="style.css?v=52">
+<link rel="stylesheet" href="style.css?v=53">
 </head>
 <body>
 
@@ -123,7 +123,9 @@
     <div class="card-inner" id="card-inner">
       <div class="face card-front" id="card-front">
         <span class="card-no" id="card-no"></span>
-        <div class="card-scene"><img id="card-img" alt=""><div id="card-lottie" class="card-lottie hidden"></div></div>
+        <div class="card-scene" id="card-scene"><img id="card-img" alt=""><div id="card-lottie" class="card-lottie hidden"></div></div>
+        <!-- цитатная карточка (мудрость): фото + цитата вместо сцены -->
+        <div class="card-scene hidden" id="card-quote"></div>
         <div class="card-text" id="card-name"></div>
         <div class="card-front-desc hidden" id="card-front-desc"></div>
         <span class="card-rarity" id="card-rarity"></span>
@@ -250,7 +252,7 @@
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/lottie-web/lottie.min.js"></script>
-<script src="cards.js?v=31"></script>
-<script src="app.js?v=59"></script>
+<script src="cards.js?v=32"></script>
+<script src="app.js?v=60"></script>
 </body>
 </html>

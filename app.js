@@ -194,6 +194,8 @@ const els = {
   cardShell: $('card-shell'),
   cardInner: $('card-inner'),
   cardFront: $('card-front'),
+  cardScene: $('card-scene'),
+  cardQuote: $('card-quote'),
   cardFrontDesc: $('card-front-desc'),
   cardBack: $('card-back'),
   cardNo: $('card-no'),
@@ -388,9 +390,13 @@ const sceneClass = card =>
   card.scene === 'pink' ? ' pink-scene' :
   card.scene === 'pink2' ? ' pink2-scene' : '';
 
-/** Наполнить «сцену» карточки: картинка-файл или Lottie-анимация. */
+/** Наполнить «сцену» карточки: цитата, картинка-файл или Lottie-анимация. */
 function fillScene(container, card) {
   container.innerHTML = '';
+  if (isQuoteCard(card)) {
+    mountQuoteScene(container, card);
+    return;
+  }
   if (isLottieCard(card)) {
     const box = document.createElement('div');
     box.className = 'lottie-scene';
@@ -401,6 +407,151 @@ function fillScene(container, card) {
     img.src = card.img; img.alt = ''; img.decoding = 'async';
     container.appendChild(img);
   }
+}
+
+/* ---------------- мудрость: цитатные карточки ----------------
+
+   Карточки паков «Мотиваторы» — не картинка с подписью, а фото Эльбруса
+   со скримом и цитатой в небе (верстка эталона otladka/mudrost, превью g04,
+   коммиты ed03f04/68ca438). Сцена рисуется в «дизайн-коробке» 300×450 —
+   ровно как в утвержденном превью — и вся целиком масштабируется
+   transform'ом под реальный размер карточки, так что верстка совпадает
+   с эталоном на любом экране. */
+
+const QUOTE_DW = 300, QUOTE_DH = 450;   // дизайн-размер карточки эталона
+
+const isQuoteCard = card => !!(card.quote || card.quoteText);
+
+const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/* замер ширины строки: реальный Cormorant 550 при 30px, как в эталоне g04 */
+let qCtx = null;
+const qWidth30 = t => {
+  if (!qCtx) {
+    qCtx = document.createElement('canvas').getContext('2d');
+    if ('letterSpacing' in qCtx) qCtx.letterSpacing = '0.01em';
+    qCtx.font = '550 30px Cormorant, Georgia, serif';
+  }
+  return qCtx.measureText(t).width;
+};
+
+/* сбалансированный перенос на k строк: DP, минимум макс-ширины строки
+   (порт фильтера из groups.html — утвержденного превью) */
+function qWrap(words, k) {
+  const words2 = words.slice();
+  for (let i = 1; i < words2.length; i++) if (words2[i] === '—') {
+    words2[i - 1] += ' —'; words2.splice(i, 1); i--;
+  }
+  const n = words2.length, pref = [0];
+  for (const w of words2) pref.push(pref[pref.length - 1] + qWidth30(w) + qWidth30(' '));
+  const sp = qWidth30(' ');
+  const seg = (i, j) => pref[j] - pref[i] - sp;
+  const memo = new Map();
+  function dp(i, used) {
+    if (used === k - 1) return { max: seg(i, n), cuts: [i] };
+    if (memo.has(i + ',' + used)) return memo.get(i + ',' + used);
+    let best = null;
+    for (let j = i + 1; j < n; j++) {
+      const sub = dp(j, used + 1);
+      if (!sub) continue;
+      const cand = { max: Math.max(seg(i, j), sub.max), cuts: [i, ...sub.cuts] };
+      if (!best || cand.max < best.max) best = cand;
+    }
+    memo.set(i + ',' + used, best);
+    return best;
+  }
+  const res = dp(0, 0);
+  if (!res) return null;
+  const cuts = res.cuts, lines = [];
+  for (let i = 0; i < cuts.length; i++) {
+    const from = cuts[i], to = i + 1 < cuts.length ? cuts[i + 1] : n;
+    lines.push(words2.slice(from, to).join(' '));
+  }
+  return lines;
+}
+
+/* Строки и стартовый кегль цитаты: ручные переносы (поле quote: пак 1,
+   №61, №87) не перестраиваем; автотекст (quoteText) переносим фильтером */
+function quoteLayout(card) {
+  if (card.quote) {
+    const maxlen = Math.max(...card.quote.map(l => l.length));
+    const size = card.qs || Math.max(22, Math.min(34, Math.round(236 / (0.47 * maxlen))));
+    return { lines: card.quote.slice(), size };
+  }
+  const words = String(card.quoteText).split(/\s+/);
+  for (let k = 1; k <= 6; k++) {
+    if (words.length < k) break;
+    const lines = qWrap(words, k);
+    if (!lines) continue;
+    const max30 = Math.max(...lines.map(qWidth30));
+    let size = Math.floor(240 * 30 * 0.97 / max30);
+    if (size > 34) size = 34;
+    if (size >= 22) return { lines, size };
+  }
+  // страховка: максимум строк, которые реально можно построить
+  let lines = null, kk = Math.min(words.length, 5);
+  for (; kk >= 2; kk--) { lines = qWrap(words, kk); if (lines) break; }
+  return { lines: lines || [String(card.quoteText)], size: 22 };
+}
+
+const quoteMounted = [];   // {box, card} — нарисованные сцены (для пересчета)
+
+/* Вписать дизайн-коробку в контейнер + уточнить кегль: если браузер все же
+   перенес строку (замер канваса чуть врет) — кегль вниз, как в эталоне */
+function fitQuoteScene(box, card, attempts) {
+  const inner = box.querySelector('.quote-scene-in');
+  const q = inner && inner.querySelector('.quote');
+  if (!inner || !q) return;
+  const w = box.clientWidth, h = box.clientHeight;
+  if (w <= 0 || h <= 0) {
+    if ((attempts || 0) > 5) return;   // контейнер невидим — не крутиться
+    requestAnimationFrame(() => fitQuoteScene(box, card, (attempts || 0) + 1));
+    return;
+  }
+  const s = Math.min(w / QUOTE_DW, h / QUOTE_DH);
+  inner.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  const lay = quoteLayout(card);
+  let size = lay.size, guard = 0;
+  q.style.fontSize = size + 'px';
+  while (guard++ < 12) {
+    const n = lay.lines.length;
+    if (q.clientHeight <= n * 1.2 * size + size * 0.6 || size <= 20) break;
+    size -= 1;
+    q.style.fontSize = size + 'px';
+  }
+}
+
+/* Нарисовать цитатную сцену карточки в контейнере box */
+function mountQuoteScene(box, card) {
+  const [posx, zoom, origin] = card.crop || ['55%', 1.00, '50% 0%'];
+  const zc = zoom !== 1 ? ' transform:scale(' + zoom + '); transform-origin:' + origin + ';' : '';
+  const author = card.author ? '<div class="author">' + escHtml(card.author) + '</div>' : '';
+  // высокий блок (6+ строк) придержим ниже эталонных 27%, чтобы он не
+  // наезжал на номер карточки сверху (в эталоне номера не было)
+  const nLines = quoteLayout(card).lines.length;
+  const top = nLines > 6 ? '31%' : '27%';
+  box.innerHTML =
+    '<div class="quote-scene-in">' +
+      '<img src="' + card.img + '" alt="" style="object-position:' + posx + ' 0%;' + zc + '">' +
+      '<div class="scrim"></div>' +
+      '<div class="qblock" style="top:' + top + '"><div class="quote">' +
+        quoteLayout(card).lines.map(escHtml).join('<br>') +
+      '</div>' + author + '</div>' +
+    '</div>';
+  const rec = quoteMounted.find(r => r.box === box);
+  if (rec) rec.card = card; else quoteMounted.push({ box, card });
+  requestAnimationFrame(() => fitQuoteScene(box, card));
+}
+
+// шрифты загрузились — замер стал честным, пересобрать нарисованные сцены
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    for (let i = quoteMounted.length - 1; i >= 0; i--) {
+      const r = quoteMounted[i];
+      if (!r.box.isConnected) { quoteMounted.splice(i, 1); continue; }
+      fitQuoteScene(r.box, r.card);
+    }
+  });
 }
 
 /* ---------------- карточка ---------------- */
@@ -442,13 +593,23 @@ function showCard(card, fromGallery = false) {
   els.cardFront.classList.toggle('rare', card.rarity === 'rare');
   els.cardFront.classList.toggle('pink-scene', card.scene === 'pink');
   els.cardFront.classList.toggle('pink2-scene', card.scene === 'pink2');
-  els.cardImg.src = card.img;
-  els.cardImg.alt = card.name;
-  // у Lottie-карточек вместо <img> играет анимация в своём контейнере
-  destroyLottieIn(els.cardLottie);
-  els.cardImg.classList.toggle('hidden', isLottieCard(card));
-  els.cardLottie.classList.toggle('hidden', !isLottieCard(card));
-  if (isLottieCard(card)) makeLottie(els.cardLottie, card.img);
+  // цитатная карточка (мудрость): фото + скрим + цитата вместо сцены и названия
+  const isQ = isQuoteCard(card);
+  els.cardFront.classList.toggle('quote-face', isQ);
+  els.cardScene.classList.toggle('hidden', isQ);
+  els.cardQuote.classList.toggle('hidden', !isQ);
+  els.cardName.classList.toggle('hidden', isQ);
+  if (isQ) {
+    mountQuoteScene(els.cardQuote, card);
+  } else {
+    els.cardImg.src = card.img;
+    els.cardImg.alt = card.name;
+    // у Lottie-карточек вместо <img> играет анимация в своём контейнере
+    destroyLottieIn(els.cardLottie);
+    els.cardImg.classList.toggle('hidden', isLottieCard(card));
+    els.cardLottie.classList.toggle('hidden', !isLottieCard(card));
+    if (isLottieCard(card)) makeLottie(els.cardLottie, card.img);
+  }
   els.cardName.textContent = card.name;
   const has = state.collection[card.id] || 0;
   els.cardRarity.textContent =
@@ -501,22 +662,23 @@ function showRewards(cards) {
     const card = cards[idx];
     const pack = card.pack || 'gorod';
     const no = String(CARDS.indexOf(card) + 1).padStart(2, '0');
+    const qFace = isQuoteCard(card);
     els.rewardRow.innerHTML = '';
     const shell = document.createElement('div');
     shell.className = 'reward-shell';
     shell.innerHTML =
       '<div class="card-inner flipped">' +
-        '<div class="face card-front' + (card.rarity === 'rare' ? ' rare' : '') + sceneClass(card) + '" data-pack="' + pack + '">' +
+        '<div class="face card-front' + (card.rarity === 'rare' ? ' rare' : '') + (qFace ? ' quote-face' : '') + sceneClass(card) + '" data-pack="' + pack + '">' +
           '<span class="card-no">№ ' + no + '</span>' +
           '<div class="card-scene"></div>' +
-          '<div class="card-text">' + card.name + '</div>' +
+          (qFace ? '' : '<div class="card-text">' + card.name + '</div>') +
           '<span class="card-rarity">' + (card.rarity === 'rare' ? '★ редкая' : 'обычная') + '</span>' +
         '</div>' +
         '<div class="face card-back" data-pack="' + pack + '">' +
           '<div class="card-back-inner"><div class="card-back-mark"></div></div>' +
         '</div>' +
       '</div>';
-    // картинка или Lottie-анимация, уникальная на каждую карточку
+    // цитата или картинка/Lottie-анимация, уникальная на каждую карточку
     fillScene(shell.querySelector('.card-scene'), card);
     shell.addEventListener('click', () => {
       // первый тап — открыть, второй тап — улетела
@@ -546,24 +708,27 @@ function showRewards(cards) {
     cards.forEach((card, i) => {
       const pack = card.pack || 'gorod';
       const no = String(CARDS.indexOf(card) + 1).padStart(2, '0');
+      const qFace = isQuoteCard(card);
       const shell = document.createElement('div');
       shell.className = 'reward-mini';
       shell.style.animationDelay = (i * 0.12).toFixed(2) + 's';
       shell.innerHTML =
         '<div class="card-inner">' +
-          '<div class="face card-front' + (card.rarity === 'rare' ? ' rare' : '') + sceneClass(card) + '" data-pack="' + pack + '">' +
+          '<div class="face card-front' + (card.rarity === 'rare' ? ' rare' : '') + (qFace ? ' quote-face' : '') + sceneClass(card) + '" data-pack="' + pack + '">' +
             '<span class="card-no">№ ' + no + '</span>' +
-            '<div class="card-scene">' +
-              (isLottieCard(card)
-                ? ''   /* в ряду мини-карт анимации не играют — только живая картинка; замена ниже */
-                : '<img src="' + card.img + '" loading="lazy" alt="">') +
-            '</div>' +
-            '<div class="card-text">' + card.name + '</div>' +
-            '<span class="card-rarity">' + (card.rarity === 'rare' ? '★ редкая' : 'обычная') + '</span>' +
+            '<div class="card-scene"></div>' +
+            (qFace ? '' :
+              '<div class="card-text">' + card.name + '</div>' +
+              '<span class="card-rarity">' + (card.rarity === 'rare' ? '★ редкая' : 'обычная') + '</span>') +
           '</div>' +
         '</div>';
+      const sceneEl = shell.querySelector('.card-scene');
+      // у цитатных мини-карт сцена = фото с цитатой во всю карточку
+      if (isQuoteCard(card)) {
+        mountQuoteScene(sceneEl, card);
+      }
       // у цветочных мини-карт вместо анимации — статичный кадр (thumb)
-      if (card.thumb) {
+      else if (card.thumb) {
         const img = document.createElement('img');
         img.src = card.thumb; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
         shell.querySelector('.card-scene').appendChild(img);
@@ -575,6 +740,11 @@ function showRewards(cards) {
         const inst = makeLottie(box, card.img);
         try { inst.stop(); } catch (e) {}
         try { inst.goToAndStop(Math.floor(Math.random() * 60), true); } catch (e) {}
+      } else {
+        // обычная картинка
+        const img = document.createElement('img');
+        img.src = card.img; img.loading = 'lazy'; img.alt = '';
+        shell.querySelector('.card-scene').appendChild(img);
       }
       els.rewardRow.appendChild(shell);
     });
@@ -582,6 +752,7 @@ function showRewards(cards) {
     // в мини-карточку, уменьшаем шрифт пропорционально (максимум 11px, пол 6.5px)
     els.rewardRow.querySelectorAll('.reward-mini').forEach(m => {
       const t = m.querySelector('.card-text');
+      if (!t) return;                    // цитатные мини-карты без названия
       const inner = t.clientWidth - 9;              // паддинги 2px 4px + запас
       if (inner < 20) return;
       const cs = getComputedStyle(t);
@@ -625,10 +796,15 @@ function packStats(key) {
 function makeMiniCard(card) {
   const ownedCount = state.collection[card.id] || 0;
   const el = document.createElement('div');
-  el.className = 'mini-card' + (card.rarity === 'rare' ? ' rare' : '') + sceneClass(card);
-  el.innerHTML = `<div class="mini-scene"></div><div>${card.name}</div><small class="mini-no">№ ${String(CARDS.indexOf(card) + 1).padStart(2, '0')}</small>`;
+  const isQ = isQuoteCard(card);
+  el.className = 'mini-card' + (card.rarity === 'rare' ? ' rare' : '') + (isQ ? ' quote-mini' : '') + sceneClass(card);
+  // цитатная: фото с цитатой во всю карточку, названия нет
+  el.innerHTML = `<div class="mini-scene"></div>` + (isQ ? '' : `<div>${card.name}</div>`) +
+                 `<small class="mini-no">№ ${String(CARDS.indexOf(card) + 1).padStart(2, '0')}</small>`;
   const scene = el.querySelector('.mini-scene');
-  if (card.thumb) {
+  if (isQ) {
+    mountQuoteScene(scene, card);
+  } else if (card.thumb) {
     // в сетке галереи анимации не играют: статичный кадр (движение — в большой карточке)
     scene.innerHTML = `<img src="${card.thumb}" alt="" loading="lazy" decoding="async">`;
   } else if (isLottieCard(card)) {
@@ -675,7 +851,9 @@ function renderCollection() {
       '<span class="pack-tile-back card-back" data-pack="' + p.key + '">' +
         '<span class="card-back-inner"><span class="card-back-mark"></span></span>' +
       '</span>' +
-      '<span class="pack-tile-info"><b>' + p.title + '</b>' +
+      '<span class="pack-tile-info">' +
+        (p.brand ? '<small class="pack-brand">' + escHtml(p.brand) + '</small>' : '') +
+        '<b>' + escHtml(p.title) + '</b>' +
         '<small>Собрано ' + s.got + ' из ' + s.total + '</small></span>' +
       '<span class="pack-tile-arrow" aria-hidden="true">›</span>';
     tile.addEventListener('click', () => openPack(p.key));
@@ -691,7 +869,13 @@ function openPack(key) {
   if (!info) return;
 
   const s = packStats(key);
-  els.collectionTitle.textContent = info.title;
+  // у паков «Мотиваторы» — надзаголовок-бренд мелко над названием пака
+  if (info.brand) {
+    els.collectionTitle.innerHTML =
+      '<small class="coll-brand">' + escHtml(info.brand) + '</small>' + escHtml(info.title);
+  } else {
+    els.collectionTitle.textContent = info.title;
+  }
   els.collectionProgress.textContent = `Собрано ${s.got} из ${s.total}`;
   els.btnCollectionBack.classList.remove('hidden');
   openPackKey = key;
@@ -900,7 +1084,18 @@ const GIFT_WORD = {
   lisa:    { word: 'ОСЕНЬ',  also: ['ЛИСА', 'ЛИСИЧКА'] },
   zima:    { word: 'ЗИМА',   also: ['ЗИМНИЙ'] },
   kot:     { word: 'КОТ',    also: ['КОШКА', 'КОТИК'] },
-  flowers: { word: 'ЦВЕТЫ',  also: ['ЦВЕТ', 'БУКЕТ'] }
+  flowers: { word: 'ЦВЕТЫ',  also: ['ЦВЕТ', 'БУКЕТ'] },
+  /* Мотиваторы (мудрость) — СЛОВА НЕ УТВЕРЖДЕНЫ партнёром, предварительно */
+  mudrost1:  { word: 'ПУТЬ',     also: ['ДОРОГА'] },
+  mudrost2:  { word: 'ПОБЕДА',   also: ['ПОБЕДИ'] },
+  mudrost3:  { word: 'МЕЧТА',    also: ['МЕЧТАЙ'] },
+  mudrost4:  { word: 'ЦЕЛЬ',     also: ['УПОРСТВО'] },
+  mudrost5:  { word: 'РАДОСТЬ',  also: ['СЧАСТЬЕ'] },
+  mudrost6:  { word: 'МОЛОДЕЦ',  also: ['МОЛОДЦЫ'] },
+  mudrost7:  { word: 'СЕЙЧАС',   also: ['МОМЕНТ'] },
+  mudrost8:  { word: 'ТИШИНА',   also: ['ПОКОЙ'] },
+  mudrost9:  { word: 'ЦЕННОСТЬ', also: ['ЦЕННОСТИ'] },
+  mudrost10: { word: 'ДОБРОТА',  also: ['ДОБРО'] }
 };
 const GIFT_CHECK = ['АИСТ', 'БОБР', 'ВОЛК', 'ГНОМ', 'ДЫНЯ', 'ЕРШ'];
 
@@ -1123,6 +1318,8 @@ function openGiftScreen(code) {
   const from = new URLSearchParams(location.search).get('from');
   els.fgSub.textContent = from ? 'Подарок от: ' + from : 'Живой цветок — только для тебя';
   els.fgFront.dataset.pack = fgCard.pack || 'flowers';
+  els.fgFront.classList.toggle('quote-face', isQuoteCard(fgCard));
+  els.fgName.classList.toggle('hidden', isQuoteCard(fgCard));
   els.fgFront.classList.toggle('pink-scene', fgCard.scene === 'pink');
   els.fgFront.classList.toggle('pink2-scene', fgCard.scene === 'pink2');
   els.fgBack.dataset.pack = fgCard.pack || 'flowers';
