@@ -623,7 +623,7 @@ const CARDS = [
    tools/mudrost_cards_gen.py — руками в этом блоке не править.
    Ручные переносы: поле quote (пак 1, №61, №87); у остальных
    quoteText — строки строит фиттер приложения по ширине шрифта.
-   drop: 'own' — отдельная ветка дропа, из прогулок не падают. */
+   из прогулок падают по общему правилу дропа. */
 CARDS.push(
   {
     id: "mud1",
@@ -1586,16 +1586,16 @@ const PACKS = [
   { key: 'zima',    title: 'Лис.Зима' },
   { key: 'kot',     title: 'Озорной кот' },
   { key: 'flowers', title: 'Цветы' },
-  { key: 'mudrost1', title: "Дорогу осилит идущий", brand: 'МОТИВАТОРЫ', drop: 'own' },
-  { key: 'mudrost2', title: "Победи себя", brand: 'МОТИВАТОРЫ', drop: 'own' },
-  { key: 'mudrost3', title: "Мечтай смело", brand: 'МОТИВАТОРЫ', drop: 'own' },
-  { key: 'mudrost4', title: "Цель и упорство", brand: 'МОТИВАТОРЫ', drop: 'own' },
-  { key: 'mudrost5', title: "Простые радости", brand: 'МОТИВАТОРЫ', drop: 'own' },
-  { key: 'mudrost6', title: "Ты — молодец", brand: 'МОТИВАТОРЫ', drop: 'own' },
-  { key: 'mudrost7', title: "Здесь и сейчас", brand: 'МОТИВАТОРЫ', drop: 'own' },
-  { key: 'mudrost8', title: "Тишина в себе", brand: 'МОТИВАТОРЫ', drop: 'own' },
-  { key: 'mudrost9', title: "Ценности", brand: 'МОТИВАТОРЫ', drop: 'own' },
-  { key: 'mudrost10', title: "Доброта рядом", brand: 'МОТИВАТОРЫ', drop: 'own' },
+  { key: 'mudrost1', title: "Дорогу осилит идущий", brand: 'МОТИВАТОРЫ' },
+  { key: 'mudrost2', title: "Победи себя", brand: 'МОТИВАТОРЫ' },
+  { key: 'mudrost3', title: "Мечтай смело", brand: 'МОТИВАТОРЫ' },
+  { key: 'mudrost4', title: "Цель и упорство", brand: 'МОТИВАТОРЫ' },
+  { key: 'mudrost5', title: "Простые радости", brand: 'МОТИВАТОРЫ' },
+  { key: 'mudrost6', title: "Ты — молодец", brand: 'МОТИВАТОРЫ' },
+  { key: 'mudrost7', title: "Здесь и сейчас", brand: 'МОТИВАТОРЫ' },
+  { key: 'mudrost8', title: "Тишина в себе", brand: 'МОТИВАТОРЫ' },
+  { key: 'mudrost9', title: "Ценности", brand: 'МОТИВАТОРЫ' },
+  { key: 'mudrost10', title: "Доброта рядом", brand: 'МОТИВАТОРЫ' },
 ];
 /* === MUDROST-PACKS END === */
 const PACK_BY_KEY = Object.fromEntries(PACKS.map(p => [p.key, p]));
@@ -1632,11 +1632,8 @@ function pickRewards(mode, frac = 0) {
     return pool[Math.floor(Math.random() * pool.length)];
   };
 
-  // паки, где остались несобранные карточки, в случайном порядке.
-  // Паки с drop:'own' (мудрость) — отдельная ветка дропа: из обычных
-  // прогулок не падают, только из своего источника
+  // паки, где остались несобранные карточки, в случайном порядке
   const packs = [...new Set(CARDS.map(c => c.pack || 'gorod'))]
-    .filter(p => !(PACK_BY_KEY[p] && PACK_BY_KEY[p].drop === 'own'))
     .filter(p => CARDS.some(c => (c.pack || 'gorod') === p && notOwned(c)))
     .sort(() => Math.random() - 0.5);
 

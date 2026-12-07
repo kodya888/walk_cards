@@ -5,8 +5,8 @@
 # и 9 кадров CROPS). Генератор ПЕРЕПИСЫВАЕТ два блока в cards.js между
 # маркерами MUDROST-CARDS и MUDROST-PACKS; остальное файл не трогает.
 #
-# Поле drop: 'own' у паков мудрости = отдельная ветка дропа, из обычных
-# прогулок эти карточки не падают (app.js/cards.js читают это поле).
+# Паков мудрости 10, все участвуют в обычном дропе прогулок
+# (правило: карточки падают из трёх несобранных паков).
 #
 # Запуск: C:/Users/ADMIN/AppData/Local/Programs/Python/Python313/python.exe tools/mudrost_cards_gen.py
 import json
@@ -99,7 +99,7 @@ def gen_block() -> str:
     out.append('   tools/mudrost_cards_gen.py — руками в этом блоке не править.')
     out.append('   Ручные переносы: поле quote (пак 1, №61, №87); у остальных')
     out.append('   quoteText — строки строит фиттер приложения по ширине шрифта.')
-    out.append('   drop: \'own\' — отдельная ветка дропа, из прогулок не падают. */')
+    out.append('   из прогулок падают по общему правилу дропа. */')
     out.append('CARDS.push(')
     out.append(',\n'.join(js_card(c) for c in cards))
     out.append(');')
@@ -115,7 +115,7 @@ def gen_block() -> str:
     for i, t in enumerate(TITLES, 1):
         packs.append("  { key: 'mudrost" + str(i) + "', title: " +
                      json.dumps(t, ensure_ascii=False) +
-                     ", brand: '" + BRAND + "', drop: 'own' },")
+                     ", brand: '" + BRAND + "' },")
     packs_txt = 'const PACKS = [\n' + '\n'.join(packs) + '\n];'
     return cards_txt, packs_txt
 
