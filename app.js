@@ -1255,9 +1255,11 @@ function openGiftScreen(code) {
     return;
   }
   fgCard = res.card;
-  els.fgTitle.textContent = 'Тебе подарок 🌷';
+  els.fgTitle.textContent = 'Тебе подарок 🎁';
   const from = new URLSearchParams(location.search).get('from');
-  els.fgSub.textContent = from ? 'Подарок от: ' + from : 'Живой цветок — только для тебя';
+  // подпись только когда есть имя дарителя; без него — ничего
+  els.fgSub.textContent = from ? 'Подарок от: ' + from : '';
+  els.fgSub.classList.toggle('hidden', !from);
   els.fgFront.dataset.pack = fgCard.pack || 'flowers';
   els.fgFront.classList.toggle('quote-face', isQuoteCard(fgCard));
   els.fgName.classList.toggle('hidden', isQuoteCard(fgCard));
@@ -1276,7 +1278,7 @@ function openGiftScreen(code) {
   els.fgInner.classList.add('flipped');          // стартуем с рубашки
   const canonical = encodeGiftCode(fgCard);
   const already = state.giftsAccepted.includes(canonical) && (state.collection[fgCard.id] || 0) > 0;
-  els.btnFgTake.textContent = already ? 'Уже в твоей коллекции ✓' : 'Забрать 🌷';
+  els.btnFgTake.textContent = already ? 'Уже в твоей коллекции ✓' : 'Забрать';
   els.btnFgTake.classList.add('hidden');
   els.fgHint.textContent = 'Тапни по карточке — она распакуется';
   els.flowerGift.classList.remove('hidden');
