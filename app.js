@@ -17,6 +17,14 @@ const CFG = {
     { from: 30, limit: 5 }
     // анлим — в будущем за купленный пак (снимать лимит через флаг в save)
   ],
+  // режимы сбора «Что собираем?»: paid — пока не продаётся (замок в UI, заглушка
+  // «скоро»); когда появится оплата — unlock хранится отдельно, правится aimUnlocked()
+  AIM_MODES: [
+    { key: 'random', label: 'Случайно',  paid: false },
+    { key: 'x1',     label: 'Выбор ×1',  paid: false },
+    { key: 'x2',     label: 'Выбор ×2',  paid: true },
+    { key: 'x3',     label: 'Выбор ×3',  paid: true }
+  ],
   ZOOM: 15.8,             // стартовый масштаб: круг 250 м чуть меньше экрана
   ZOOM_SNAP: 0,           // разрешаем дробный зум (иначе 15.8 округлится до 16)
   DEFAULT_CENTER: [56.3269, 44.0059] // Нижний Новгород
@@ -38,7 +46,8 @@ let state = {
   walks: 0,
   walksToday: 0,                  // карточек за сегодня
   day: '',                        // 'ГГГГ-ММ-ДД' — сброс дневного счётчика
-  active: null                    // текущая прогулка
+  active: null,                   // текущая прогулка
+  aim: null                       // режим «Что собираем?»: null | {mode:'x1'.., pack:key}
 };
 
 function save() {
@@ -65,6 +74,12 @@ function load() {
       state.order.push(id);
     }
   });
+  // режим сбора: сломанный (неизвестный режим/пак или платный без unlock) — сбросить
+  if (state.aim) {
+    const ok = CFG.AIM_MODES.some(m => m.key === state.aim.mode && !m.paid)
+            && PACK_BY_KEY[state.aim.pack];
+    if (!ok) state.aim = null;
+  }
   // Одноразово даём 4 цветочных карточки (пак «Цветы») — партнёр смотрит
   // пак собранным. Флаг не даёт выдать повторно при следующих запусках.
   if (!state.flowersPreviewGranted) {
@@ -190,6 +205,12 @@ const els = {
   btnCancel: $('btn-cancel'),
   btnGo: $('btn-go'),
   goHint: $('go-hint'),
+  btnAim: $('btn-aim'),
+  aimOverlay: $('aim-overlay'),
+  aimModes: $('aim-modes'),
+  aimNote: $('aim-note'),
+  aimPacks: $('aim-packs'),
+  btnAimOk: $('btn-aim-ok'),
   cardOverlay: $('card-overlay'),
   cardShell: $('card-shell'),
   cardInner: $('card-inner'),
@@ -916,11 +937,150 @@ function drawIdleCircle() {
 }
 
 /** Вернуть главный экран: круг вокруг тебя + кнопка «Вперед». */
+/* ---------------- режим сбора «Что собираем?» ---------------- */
+
+function aimModeInfo(key) {
+  return CFG.AIM_MODES.find(m => m.key === key) || CFG.AIM_MODES[0];
+}
+
+// платный режим пока не продаётся — разблокировки нет; когда появится промо-код,
+// проверка добавится только здесь
+function aimUnlocked(key) {
+  return !aimModeInfo(key).paid;
+}
+
+// цель для pickRewards: null («Случайно») или { pack, slots }
+function aimForReward() {
+  const a = state.aim;
+  if (!a || !aimUnlocked(a.mode)) return null;
+  const slots = { x1: 1, x2: 2, x3: 3 }[a.mode];
+  if (!slots || !PACK_BY_KEY[a.pack]) return null;
+  return { pack: a.pack, slots };
+}
+
+// текст чипа на главном экране
+function aimChipText() {
+  const a = state.aim;
+  if (!a) return 'Случайно';
+  const info = aimModeInfo(a.mode);
+  const s = packStats(a.pack);
+  if (s.got >= s.total) return info.label + ' · собран';
+  return info.label + ' · ' + (PACK_BY_KEY[a.pack] ? PACK_BY_KEY[a.pack].title : 'Случайно');
+}
+
+function updateAimChip() {
+  els.btnAim.textContent = aimChipText();
+  els.btnAim.classList.remove('hidden');
+}
+
+// черновик выбора, пока оверлей открыт
+let aimPick = null;
+
+function openAimOverlay() {
+  aimPick = { mode: state.aim ? state.aim.mode : 'random',
+              pack: state.aim ? state.aim.pack : null };
+  // сохранённый пак мог собраться — цель перестала быть валидной
+  if (state.aim) {
+    const s = packStats(state.aim.pack);
+    if (s.got >= s.total) {
+      state.aim = null;
+      save();
+      aimPick = { mode: 'random', pack: null };
+    }
+  }
+  renderAimModes();
+  renderAimPacks();
+  els.aimOverlay.classList.remove('hidden');
+}
+
+function renderAimModes() {
+  els.aimModes.innerHTML = '';
+  CFG.AIM_MODES.forEach(m => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = m.label;
+    if (m.paid) btn.classList.add('locked');
+    else if (aimPick.mode === m.key) btn.classList.add('selected');
+    btn.addEventListener('click', () => {
+      if (m.paid) {
+        els.aimNote.textContent = m.label + ' — скоро, в платной версии.';
+        return;
+      }
+      if (aimPick.mode === m.key) return;
+      aimPick.mode = m.key;
+      aimPick.pack = m.key === 'random' ? null : aimPick.pack;
+      renderAimModes();
+      renderAimPacks();
+    });
+    els.aimModes.appendChild(btn);
+  });
+  updateAimReady();
+}
+
+// список паков цели: только несобранные (в собранном паке карточек уже не добыть)
+function renderAimPacks() {
+  const need = aimPick.mode !== 'random';
+  els.aimPacks.classList.toggle('hidden', !need);
+  els.aimPacks.innerHTML = '';
+  if (!need) { els.aimNote.textContent = aimRandomNote(); updateAimReady(); return; }
+
+  const list = PACKS.filter(p => { const s = packStats(p.key); return s.got < s.total; });
+  if (!list.length) {
+    // собрано всё — цели нет, работает «Случайно» (дубли из любых карточек)
+    aimPick = { mode: 'random', pack: null };
+    renderAimModes();
+    els.aimNote.textContent = 'Все коллекции собраны — карточки падают из любых.';
+    updateAimReady();
+    return;
+  }
+  if (aimPick.pack && !list.some(p => p.key === aimPick.pack)) aimPick.pack = null;
+
+  list.forEach(p => {
+    const s = packStats(p.key);
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = aimPick.pack === p.key ? 'selected' : '';
+    row.innerHTML =
+      (p.brand ? '<small class="pack-brand">' + escHtml(p.brand) + '</small>' : '') +
+      '<b>' + escHtml(p.title) + '</b>' +
+      '<small>Собрано ' + s.got + ' из ' + s.total + '</small>';
+    row.addEventListener('click', () => {
+      aimPick.pack = p.key;
+      renderAimPacks();
+    });
+    els.aimPacks.appendChild(row);
+  });
+  els.aimNote.textContent =
+    {
+      x1: 'За прогулку: одна карточка из выбранного пака, остальные — как повезёт.',
+      x2: 'За прогулку: две карточки из выбранного пака, третья — как повезёт.',
+      x3: 'За прогулку: все три карточки — из выбранного пака.'
+    }[aimPick.mode];
+  updateAimReady();
+}
+
+function aimRandomNote() {
+  return 'Карточки падают из любых несобранных паков.';
+}
+
+function updateAimReady() {
+  els.btnAimOk.disabled = aimPick.mode !== 'random' && !aimPick.pack;
+}
+
+function applyAim() {
+  if (aimPick.mode === 'random') state.aim = null;
+  else if (aimPick.pack) state.aim = { mode: aimPick.mode, pack: aimPick.pack };
+  save();
+  els.aimOverlay.classList.add('hidden');
+  updateAimChip();
+}
+
 function showMainScreen() {
   layerGroup.clearLayers();
   els.hud.classList.add('hidden');
   els.btnGo.classList.remove('hidden');
   els.goHint.classList.remove('hidden');
+  updateAimChip();
   els.goHint.textContent = 'Выйди за круг';
   drawIdleCircle();
 }
@@ -955,6 +1115,7 @@ function drawActive() {
 
   els.btnGo.classList.add('hidden');
   els.goHint.classList.add('hidden');
+  els.btnAim.classList.add('hidden');   // во время прогулки выбор сбора не нужен
   els.hud.classList.remove('hidden');
   els.hudDist.textContent = '';
   els.hudText.textContent = 'Выйди за круг';
@@ -1027,7 +1188,7 @@ function finishWalk() {
   }
 
   const wasComplete = CARDS.every(c => (state.collection[c.id] || 0) > 0);
-  const cards = pickRewards('circle', frac);   // до 3 карточек, по одной из пака
+  const cards = pickRewards('circle', frac, aimForReward());   // до 3 карточек
   cards.forEach(card => {
     state.collection[card.id] = (state.collection[card.id] || 0) + 1;
     // последняя выпавшая карточка — всегда первая в галерее:
@@ -1374,6 +1535,10 @@ function initSplash() {
 function bindUi() {
   els.btnGo.addEventListener('click', startWalk);
 
+  // «Что собираем?»: чип открывает оверлей, «Готово» сохраняет выбор
+  els.btnAim.addEventListener('click', openAimOverlay);
+  els.btnAimOk.addEventListener('click', applyAim);
+
   els.btnCancel.addEventListener('click', () => {
     if (!state.active) return;
     if (!confirm('Закончить прогулку без награды?')) return;
@@ -1457,6 +1622,8 @@ function init() {
   // восстановить незавершённую прогулку
   if (state.active) {
     drawActive();
+  } else if (!giftMode) {
+    updateAimChip();   // чип «Что собираем?» виден на главном экране сразу
   }
 
   // отладка

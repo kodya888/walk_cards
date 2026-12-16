@@ -135,6 +135,52 @@ html, body {
   box-shadow: 0 8px 28px rgba(124,92,255,.45); cursor: pointer;
 }
 
+/* ===== «Что собираем?»: чип над подсказкой и оверлей выбора ===== */
+.aim-chip {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(170px + var(--safe-b)); z-index: 400;
+  padding: 6px 14px; border: 1px solid rgba(124,92,255,.5); border-radius: 999px;
+  background: rgba(18,16,26,.78); color: var(--ink);
+  font-size: 13px; font-weight: 600; font-family: inherit;
+  cursor: pointer; max-width: 88vw; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.aim-chip:active { background: rgba(124,92,255,.25); }
+
+.aim-box { width: min(92vw, 420px); text-align: center; }
+.aim-box h2 { margin: 0 0 14px; }
+.aim-modes {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+}
+.aim-modes button {
+  padding: 9px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.16); background: transparent;
+  color: var(--ink); font-size: 14px; font-weight: 600; font-family: inherit;
+}
+.aim-modes button.selected {
+  border-color: #a06bff; background: rgba(124,92,255,.22);
+  box-shadow: 0 0 12px rgba(124,92,255,.35);
+}
+.aim-modes button.locked { opacity: .5; cursor: default; }
+.aim-modes button.locked::after { content: ' 🔒'; }
+
+#aim-note { min-height: 2.6em; margin: 10px 0 12px; font-size: 13px; }
+.aim-packs {
+  max-height: 42dvh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;
+}
+.aim-packs button {
+  display: flex; align-items: baseline; gap: 8px; justify-content: center; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.03);
+  color: var(--ink); font-size: 14px; font-family: inherit;
+}
+.aim-packs button small { color: var(--muted); font-size: 12px; }
+.aim-packs button.selected {
+  border-color: #a06bff; background: rgba(124,92,255,.22);
+}
+.primary-btn:disabled { opacity: .45; cursor: default; }
+
 /* ===== заставка при запуске ===== */
 #splash {
   position: fixed; inset: 0; z-index: 2000;

@@ -1603,19 +1603,23 @@ const PACK_BY_KEY = Object.fromEntries(PACKS.map(p => [p.key, p]));
 const CARD_BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
 
 /**
- * Награда за прогулку — несколько карточек, по одной из каждого пака,
- * где остались несобранные карточки.
+ * Награда за прогулку — до 3 карточек.
  * mode: 'circle' | 'point' | 'route'
  * frac: насколько далеко ушёл от минимума (0..1) — чем дальше, тем выше шанс редкой
+ * aim: null («Случайно») или { pack: key, slots: 1..3 } — «Выбор ×N»:
+ *      N карточек из целевого пака, остальные слоты — как в обычном дропе.
  *
  * Правила:
  *  - собранный пак («Коллекция собрана») больше не выпадает вообще — дублей нет;
  *  - недособранных паков 3 → падают 3 карточки, меньше → падает столько же;
  *  - когда собраны ВСЕ паки — падают сразу 3 любые карточки (дубли);
+ *  - при цели: собранный целевой пак игнорируется (работает как «Случайно»),
+ *    если несобранных меньше слотов — недостающие уходят в общий пул;
+ *  - в одной прогулке без дублей (кроме ветки «всё собрано»);
  *  - внутри пака карточка случайная, шанс редкой зависит от mode:
  *    'route' — всегда редкая, 'point' — 15–50 % по frac, иначе обычная.
  */
-function pickRewards(mode, frac = 0) {
+function pickRewards(mode, frac = 0, aim = null) {
   const owns = (typeof state !== 'undefined' && state.collection) || {};
   const notOwned = c => !(owns[c.id] > 0);
 
@@ -1623,21 +1627,48 @@ function pickRewards(mode, frac = 0) {
   if (mode === 'point') rareChance = 0.15 + 0.35 * frac;   // 15–50 %
   if (mode === 'route') rareChance = 1;                     // маршрут — всегда редкая
 
+  const packUnowned = pack => CARDS.filter(c => (c.pack || 'gorod') === pack && notOwned(c));
+  // карточка из пака, не совпадающая с уже выпавшими в этой прогулке; null — пак кончился
+  const taken = new Set();
   const pickFromPack = pack => {
-    const inPack = CARDS.filter(c => (c.pack || 'gorod') === pack && notOwned(c));
+    const inPack = packUnowned(pack).filter(c => !taken.has(c.id));
+    if (!inPack.length) return null;
     const commons = inPack.filter(c => c.rarity === 'common');
     const rares   = inPack.filter(c => c.rarity === 'rare');
     let pool = (Math.random() < rareChance) ? rares : commons;
     if (!pool.length) pool = rares.length ? rares : commons;
-    return pool[Math.floor(Math.random() * pool.length)];
+    const card = pool[Math.floor(Math.random() * pool.length)];
+    taken.add(card.id);
+    return card;
   };
 
   // паки, где остались несобранные карточки, в случайном порядке
   const packs = [...new Set(CARDS.map(c => c.pack || 'gorod'))]
-    .filter(p => CARDS.some(c => (c.pack || 'gorod') === p && notOwned(c)))
+    .filter(p => packUnowned(p).length)
     .sort(() => Math.random() - 0.5);
 
-  const out = packs.slice(0, 3).map(pickFromPack);
+  const out = [];
+  let remain = 3;
+
+  // «Выбор ×N»: первые слоты — из целевого пака (несобранного; иначе цель игнорируется)
+  if (aim && aim.slots > 0 && aim.slots <= 3 && packUnowned(aim.pack).length) {
+    for (let i = 0; i < aim.slots && remain > 0; i++) {
+      const card = pickFromPack(aim.pack);
+      if (!card) break;                       // пак кончился — остаток в общий пул
+      out.push(card);
+      remain--;
+    }
+    // случайные слоты добирают из других паков
+    const others = packs.filter(p => p !== aim.pack);
+    for (const p of others) {
+      if (!remain) break;
+      const card = pickFromPack(p);
+      if (card) { out.push(card); remain--; }
+    }
+  } else {
+    // без цели — как раньше, по одному из трёх случайных паков
+    out.push(...packs.slice(0, 3).map(pickFromPack).filter(Boolean));
+  }
 
   // всё собрано — три дубля из любых
   if (!out.length) {

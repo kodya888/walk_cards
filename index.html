@@ -10,7 +10,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
 
@@ -115,6 +115,20 @@
 <!-- главный экран: круг вокруг тебя, кнопка «Вперед» запускает квест -->
 <div id="go-hint">Выйди за круг</div>
 <button id="btn-go" class="fab">Вперед</button>
+
+<!-- «Что собираем?»: чип над подсказкой, тапом открывает выбор режима сбора -->
+<button id="btn-aim" class="aim-chip hidden" type="button">Случайно</button>
+
+<!-- выбор режима сбора: Случайно и Выбор ×1 — бесплатные, ×2/×3 — замок (позже платно) -->
+<div id="aim-overlay" class="overlay hidden">
+  <div class="aim-box">
+    <h2>Что собираем?</h2>
+    <div id="aim-modes" class="aim-modes"></div>
+    <p class="muted" id="aim-note"></p>
+    <div id="aim-packs" class="aim-packs hidden"></div>
+    <button id="btn-aim-ok" class="primary-btn">Готово</button>
+  </div>
+</div>
 
 <!-- оверлей карточки -->
 <div id="card-overlay" class="overlay hidden">
@@ -235,7 +249,7 @@
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/lottie-web/lottie.min.js"></script>
-<script src="cards.js?v=33"></script>
-<script src="app.js?v=62"></script>
+<script src="cards.js?v=34"></script>
+<script src="app.js?v=63"></script>
 </body>
 </html>

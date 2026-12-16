@@ -3,14 +3,14 @@
    поднимай номер версии (ниже и в ?v=... у тегов в index.html),
    иначе телефон покажет старую копию. */
 
-const VERSION = 'wc-v86';
+const VERSION = 'wc-v87';
 
 const ASSETS = [
   './',
   'index.html',
-  'style.css?v=53',
-  'app.js?v=62',
-  'cards.js?v=33',
+  'style.css?v=55',
+  'app.js?v=63',
+  'cards.js?v=34',
   'fonts/caveat-cyrillic.woff2',
   'fonts/caveat-latin.woff2',
   'fonts/cormorant_mudrost.woff2',
