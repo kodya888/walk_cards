@@ -1041,9 +1041,9 @@ function renderAimPacks() {
     row.type = 'button';
     row.className = aimPick.pack === p.key ? 'selected' : '';
     row.innerHTML =
-      (p.brand ? '<small class="pack-brand">' + escHtml(p.brand) + '</small>' : '') +
-      '<b>' + escHtml(p.title) + '</b>' +
-      '<small>Собрано ' + s.got + ' из ' + s.total + '</small>';
+      (p.brand ? '<small class="aim-pack-brand">' + escHtml(p.brand) + '</small>' : '') +
+      '<b class="aim-pack-title">' + escHtml(p.title) + '</b>' +
+      '<span class="aim-pack-prog">Собрано ' + s.got + '/' + s.total + '</span>';
     row.addEventListener('click', () => {
       aimPick.pack = p.key;
       renderAimPacks();

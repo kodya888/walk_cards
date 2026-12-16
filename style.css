@@ -170,12 +170,24 @@ html, body {
   display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;
 }
 .aim-packs button {
-  display: flex; align-items: baseline; gap: 8px; justify-content: center; flex-wrap: wrap;
+  display: flex; align-items: baseline; gap: 8px;
   padding: 10px 12px; border-radius: 12px; cursor: pointer;
   border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.03);
   color: var(--ink); font-size: 14px; font-family: inherit;
+  text-align: left; white-space: nowrap;
 }
-.aim-packs button small { color: var(--muted); font-size: 12px; }
+/* длинное название обрезается троеточием, прогресс прижат вправо и не сжимается */
+.aim-pack-brand {
+  flex-shrink: 0; color: var(--muted);
+  font-size: 11px; letter-spacing: .05em;
+}
+.aim-pack-title {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  font-weight: 700;
+}
+.aim-pack-prog {
+  flex-shrink: 0; margin-left: auto; color: var(--muted); font-size: 12px;
+}
 .aim-packs button.selected {
   border-color: #a06bff; background: rgba(124,92,255,.22);
 }
