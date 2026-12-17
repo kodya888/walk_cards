@@ -1767,7 +1767,21 @@ function init() {
   if (!giftMode) startGeo();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // updateViaCache: 'none' — браузер проверяет sw.js всегда по сети,
+    // минуя 10-минутный HTTP-кэш хостинга (без этого обновления шли
+    // десятком перезапусков: пуш → 10 минут телефон тянет старый sw.js)
+    navigator.serviceWorker
+      .register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+    // когда обновлённый сервис-воркер перехватывает управление —
+    // перезагружаемся один раз, новая версия живёт сразу
+    if (navigator.serviceWorker.controller) {
+      let swReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swReloaded) return;
+        swReloaded = true;
+        location.reload();
+      });
+    }
   }
 }
 

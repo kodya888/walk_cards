@@ -3,13 +3,13 @@
    поднимай номер версии (ниже и в ?v=... у тегов в index.html),
    иначе телефон покажет старую копию. */
 
-const VERSION = 'wc-v96';
+const VERSION = 'wc-v97';
 
 const ASSETS = [
   './',
   'index.html',
-  'style.css?v=62',
-  'app.js?v=67',
+  'style.css?v=63',
+  'app.js?v=69',
   'cards.js?v=34',
   'fonts/caveat-cyrillic.woff2',
   'fonts/caveat-latin.woff2',
@@ -129,6 +129,19 @@ self.addEventListener('fetch', e => {
   if (req.url.includes('tile.openstreetmap.org')) return;
 
   if (req.method !== 'GET') return;
+
+  // HTML — сначала сеть (свежая версия приходит за один запуск),
+  // офлайн — кэш; свежий index.html перекладываем в новый кэш
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then(res => {
+        const copy = res.clone();
+        caches.open(VERSION).then(c => c.put('index.html', copy));
+        return res;
+      }).catch(() => caches.match('index.html').then(r => r || caches.match(req)))
+    );
+    return;
+  }
 
   e.respondWith(
     caches.match(req).then(cached => {
