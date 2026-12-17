@@ -4,6 +4,11 @@
    Гуляю-собираю — логика
    ========================================================= */
 
+// номер сборки: единственный источник версии для бейджей
+// (заставка + экран карты). При любом пуше правится руками здесь,
+// рядом с VERSION в sw.js
+const BUILD = 'v0.98';
+
 const CFG = {
   CIRCLE_R: 250,          // радиус круга квеста «выйди за круг», м
   ACC_MAX: 60,            // замеры с точностью хуже 60 м не засчитываем
@@ -1765,6 +1770,15 @@ function init() {
 
   // получатель подарка GPS не спрашивает — только после «Забрать»
   if (!giftMode) startGeo();
+
+  // бейдж версии: на экране карты (левый нижний угол) и на заставке —
+  // оба пишутся из одного BUILD (текст в index.html лишь начальный фолбэк)
+  const mapBadge = document.createElement('div');
+  mapBadge.id = 'build-badge';
+  mapBadge.textContent = BUILD;
+  document.body.appendChild(mapBadge);
+  const spl = document.querySelector('.spl-ver');
+  if (spl) spl.textContent = BUILD;
 
   if ('serviceWorker' in navigator) {
     // updateViaCache: 'none' — браузер проверяет sw.js всегда по сети,
