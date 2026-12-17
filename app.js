@@ -1629,6 +1629,8 @@ function initSplash() {
   const dur = (s === neo) ? 2500 : 2450;
   const debug = location.search.includes('debug') || localStorage.getItem('wc_debug') === '1';
   if (debug) { s.remove(); return; }
+  // ?freeze — заставка стоит, пока её не тапнут (отладка анимации)
+  const freeze = location.search.includes('freeze');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let faded = false;
   const skip = () => {
@@ -1638,9 +1640,11 @@ function initSplash() {
     setTimeout(() => { if (s.parentNode) s.remove(); }, 520);
   };
   s.addEventListener('click', skip);
-  setTimeout(skip, reduce ? 400 : dur);
-  // страховка: даже если что-то пошло не так, заставка исчезнет
-  setTimeout(() => { if (s.parentNode) s.remove(); }, dur + 950);
+  if (!freeze) {
+    setTimeout(skip, reduce ? 400 : dur);
+    // страховка: даже если что-то пошло не так, заставка исчезнет
+    setTimeout(() => { if (s.parentNode) s.remove(); }, dur + 950);
+  }
 }
 
 /* ---------------- запуск ---------------- */

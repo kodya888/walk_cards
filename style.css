@@ -396,13 +396,15 @@ html, body {
 }
 @keyframes spl-veil { to { opacity: 1; } }
 
-/* версия сборки в уголке: тихо проявляется, когда веер уже встал */
+/* версия сборки в уголке: проявляется рано и живёт ПОД вуаль нельзя —
+   вуаль (z-index 5) накрыла бы её уже через секунду; поэтому бейдж над вуалью,
+   уходит вместе с исчезновением всей заставки */
 .spl-ver {
-  position: absolute; right: 14px; bottom: 11px; z-index: 3;
+  position: absolute; right: 14px; bottom: 11px; z-index: 6;
   font-size: 11px; font-weight: 600; letter-spacing: .08em;
-  color: rgba(255,255,255,.42);
+  color: rgba(255,255,255,.55);
   opacity: 0;
-  animation: spl-ver-in .7s ease 1.6s forwards;
+  animation: spl-ver-in .7s ease 1.2s forwards;
 }
 @keyframes spl-ver-in {
   from { opacity: 0; transform: translateY(4px); }
