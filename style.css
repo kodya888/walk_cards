@@ -269,8 +269,7 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .splash-title, .splash-steps span, .splash-fan { animation-duration: .01s; animation-delay: 0s; }
   .spl-head h2 span, .spl-head small, .spl-steps span, .spl-trail path,
-  .spl-glow, .spl-card, .spl-card .card-back-inner, .spl-shine, .spl-veil,
-  .spl-ver {
+  .spl-glow, .spl-card, .spl-card .card-back-inner, .spl-shine, .spl-veil {
     animation-duration: .01s; animation-delay: 0s;
   }
 }
@@ -396,19 +395,12 @@ html, body {
 }
 @keyframes spl-veil { to { opacity: 1; } }
 
-/* версия сборки в уголке: проявляется рано и живёт ПОД вуаль нельзя —
-   вуаль (z-index 5) накрыла бы её уже через секунду; поэтому бейдж над вуалью,
-   уходит вместе с исчезновением всей заставки */
+/* версия сборки в уголке: видна с первого кадра заставки до её конца
+   (над вуалью z-index 5, уходит вместе с исчезновением всей заставки) */
 .spl-ver {
   position: absolute; right: 14px; bottom: 11px; z-index: 6;
   font-size: 11px; font-weight: 600; letter-spacing: .08em;
   color: rgba(255,255,255,.55);
-  opacity: 0;
-  animation: spl-ver-in .7s ease 1.2s forwards;
-}
-@keyframes spl-ver-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ===== карточка ===== */
