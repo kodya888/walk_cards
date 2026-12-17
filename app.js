@@ -37,6 +37,7 @@ const STORE_KEY = 'walk_cards_v1';
 let state = {
   collection: {},                 // id карточки -> сколько раз попадалась
   order: [],                      // id карточек в порядке получения (для галереи)
+  collectedAt: {},                // id карточки -> время (мс) последнего сбора (для рубашки)
   giftsAccepted: [],              // канонические подарочные коды, принятые на этом телефоне
   giftNotes: {},                  // код подарка -> надпись на рубашке (памятка получателя)
   previewTulipGranted: false,     // одноразовый тестовый тюльпан в коллекции
@@ -64,6 +65,7 @@ function load() {
   } catch (e) {}
   if (!Array.isArray(state.giftsAccepted)) state.giftsAccepted = [];
   if (!state.giftNotes || typeof state.giftNotes !== 'object') state.giftNotes = {};
+  if (!state.collectedAt || typeof state.collectedAt !== 'object') state.collectedAt = {};
   if (!Array.isArray(state.order)) {          // переход со старой версии
     state.order = CARDS.filter(c => state.collection[c.id] > 0).map(c => c.id);
   }
@@ -139,6 +141,18 @@ function todayKey() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' +
          String(d.getDate()).padStart(2, '0');
+}
+
+/** Дата и время сбора для рубашки: «17.12.26, 15:19» — год всегда. */
+function fmtCollected(ts) {
+  ts = ts || 0;
+  if (!ts) return '';
+  const d = new Date(ts);
+  const s = String(d.getDate()).padStart(2, '0') + '.' +
+            String(d.getMonth() + 1).padStart(2, '0') + '.' +
+            String(d.getFullYear()).slice(2);
+  return s + ', ' + String(d.getHours()).padStart(2, '0') + ':' +
+         String(d.getMinutes()).padStart(2, '0');
 }
 
 function rollDay() {
@@ -254,6 +268,7 @@ const els = {
   cardLottie: $('card-lottie'),
   cardBackInner: $('card-back-inner'),
   cardNote: $('card-note'),
+  cardDate: $('card-date'),
   fgBackInner: $('fg-back-inner'),
   fgNote: $('fg-note'),
   flowerGift: $('flower-gift'),
@@ -595,6 +610,10 @@ function showCard(card, fromGallery = false) {
   els.cardFront.dataset.pack = pack;
   // надпись-памятка на рубашке: только у карточек, принятых подарком с надписью
   setCardBackNote(els.cardBackInner, els.cardNote, state.giftNotes[encodeGiftCode(card)] || '');
+  // дата и время сбора на рубашке: у карточек, собранных до появления учёта, её нет
+  const collected = state.collectedAt[card.id] || 0;
+  els.cardDate.textContent = fmtCollected(collected);
+  els.cardDate.classList.toggle('hidden', !collected);
 
   // подпись карточки всегда на лицевой стороне: на обороте только знак
   const desc = card.desc || '';
@@ -687,7 +706,9 @@ function showRewards(cards) {
           '<span class="card-rarity">' + (card.rarity === 'rare' ? '★ редкая' : 'обычная') + '</span>' +
         '</div>' +
         '<div class="face card-back" data-pack="' + pack + '">' +
-          '<div class="card-back-inner"><div class="card-back-mark"></div></div>' +
+          '<div class="card-back-inner"><div class="card-back-mark"></div>' +
+            '<div class="card-back-date">' + fmtCollected(state.collectedAt[card.id]) + '</div>' +
+          '</div>' +
         '</div>' +
       '</div>';
     // цитата или картинка/Lottie-анимация, уникальная на каждую карточку
@@ -1189,8 +1210,10 @@ function finishWalk() {
 
   const wasComplete = CARDS.every(c => (state.collection[c.id] || 0) > 0);
   const cards = pickRewards('circle', frac, aimForReward());   // до 3 карточек
+  const collectedNow = Date.now();     // дата-время на рубашке — момент сбора
   cards.forEach(card => {
     state.collection[card.id] = (state.collection[card.id] || 0) + 1;
+    state.collectedAt[card.id] = collectedNow;
     // последняя выпавшая карточка — всегда первая в галерее:
     // убираем её из старой позиции и дописываем в конец order
     state.order = (state.order || []).filter(id => id !== card.id);
@@ -1475,6 +1498,7 @@ function fgAccept() {
   const canonical = encodeGiftCode(fgCard);
   if (!state.giftsAccepted.includes(canonical)) {
     state.collection[fgCard.id] = (state.collection[fgCard.id] || 0) + 1;
+    state.collectedAt[fgCard.id] = Date.now();   // на рубашке — момент получения подарка
     state.order = (state.order || []).filter(id => id !== fgCard.id);
     state.order.push(fgCard.id);
     state.giftsAccepted.push(canonical);

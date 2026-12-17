@@ -269,7 +269,8 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .splash-title, .splash-steps span, .splash-fan { animation-duration: .01s; animation-delay: 0s; }
   .spl-head h2 span, .spl-head small, .spl-steps span, .spl-trail path,
-  .spl-glow, .spl-card, .spl-card .card-back-inner, .spl-shine, .spl-veil {
+  .spl-glow, .spl-card, .spl-card .card-back-inner, .spl-shine, .spl-veil,
+  .spl-ver {
     animation-duration: .01s; animation-delay: 0s;
   }
 }
@@ -394,6 +395,19 @@ html, body {
   opacity: 0; animation: spl-veil .28s ease-in 2.72s forwards;
 }
 @keyframes spl-veil { to { opacity: 1; } }
+
+/* версия сборки в уголке: тихо проявляется, когда веер уже встал */
+.spl-ver {
+  position: absolute; right: 14px; bottom: 11px; z-index: 3;
+  font-size: 11px; font-weight: 600; letter-spacing: .08em;
+  color: rgba(255,255,255,.42);
+  opacity: 0;
+  animation: spl-ver-in .7s ease 1.6s forwards;
+}
+@keyframes spl-ver-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
 /* ===== карточка ===== */
 .overlay {
@@ -876,6 +890,16 @@ html, body {
 }
 /* при надписи значок в центре скрывается — надпись занимает его место */
 .card-back-inner.has-note .card-back-mark { display: none; }
+
+/* дата и время сбора — мелкая строка внизу рубашки */
+.card-back-date {
+  position: absolute; left: 8px; right: 8px; bottom: 12px;
+  z-index: 2; text-align: center;
+  font-size: 10px; font-weight: 700; letter-spacing: .08em;
+  color: rgba(255,255,255,.72);
+  text-shadow: 0 1px 3px rgba(0,0,0,.45);
+  pointer-events: none;
+}
 
 /* кнопка «Подарить» в оверлее карточки — под «Вернуть в галерею» */
 .card-gift-btn { margin-top: 10px; }
