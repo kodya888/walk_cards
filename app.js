@@ -149,15 +149,17 @@ function todayKey() {
          String(d.getDate()).padStart(2, '0');
 }
 
-/** Дата и время сбора для рубашки: «17.12.26, 15:19» — год всегда. */
+/** Дата и время сбора для рубашки: «17.12.26 чт 15:19» — день недели
+    между датой и временем, год всегда, запятых нет, всё через пробелы. */
 function fmtCollected(ts) {
   ts = ts || 0;
   if (!ts) return '';
   const d = new Date(ts);
+  const wd = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][d.getDay()];
   const s = String(d.getDate()).padStart(2, '0') + '.' +
             String(d.getMonth() + 1).padStart(2, '0') + '.' +
             String(d.getFullYear()).slice(2);
-  return s + ', ' + String(d.getHours()).padStart(2, '0') + ':' +
+  return s + ' ' + wd + ' ' + String(d.getHours()).padStart(2, '0') + ':' +
          String(d.getMinutes()).padStart(2, '0');
 }
 

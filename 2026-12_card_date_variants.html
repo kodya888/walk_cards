@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Дата на рубашке — варианты плашки</title>
+<style>
+  @font-face {
+    font-family: 'Montserrat';
+    font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url('fonts/montserrat_mudrost.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Caveat';
+    font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/caveat-cyrillic.woff2') format('woff2');
+  }
+  body { margin: 0; padding: 22px; background: #14121c; font-family: system-ui, sans-serif; color: #fff; }
+  h1 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+  .sub { font-size: 12px; color: #9c94ab; margin-bottom: 6px; }
+  .row { margin-bottom: 26px; }
+  .row h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: #cfd7a8; }
+  .grid { display: flex; gap: 18px; flex-wrap: wrap; }
+  .cell { text-align: center; }
+  .cell .tag { display: block; margin-top: 8px; font-size: 11px; color: #b9b2c6; max-width: 200px; line-height: 1.35; }
+  .cell .tag b { color: #fff; font-weight: 700; }
+
+  /* ---- копия рубашки карточки ---- */
+  .card-back {
+    width: 200px; height: 300px;
+    position: relative; overflow: hidden;
+    background: var(--back-field, #a8342a);
+    border: 7px solid #fff; border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.55);
+  }
+  .card-back-inner {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; border-radius: 9px;
+    background-color: var(--back-field, #a8342a);
+  }
+  .card-back-inner::before {
+    content: ""; position: absolute; inset: 10px;
+    border: 1.5px solid rgba(255,255,255,.55);
+    border-radius: 6px; pointer-events: none;
+  }
+  .card-back-mark {
+    position: relative;
+    width: 82px; aspect-ratio: 1; flex: none;
+    border-radius: 50%; background: #fff;
+    box-shadow: 0 6px 18px rgba(0,0,0,.22);
+  }
+
+  /* ---- варианты даты ---- */
+  /* 0 — как сейчас */
+  .d0 {
+    position: absolute; left: 8px; right: 8px; bottom: 12px;
+    z-index: 2; text-align: center;
+    font-size: 10px; font-weight: 700; letter-spacing: .08em;
+    color: rgba(255,255,255,.72);
+    text-shadow: 0 1px 3px rgba(0,0,0,.45);
+  }
+  /* база Montserrat для вариантов A–D */
+  .dA, .dB, .dC, .dD {
+    position: absolute; left: 50%; z-index: 2;
+    transform: translateX(-50%);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10.5px; font-weight: 600; letter-spacing: .07em;
+    color: rgba(255,255,255,.88);
+    white-space: nowrap; pointer-events: none;
+  }
+  /* A — тёмная капсула внутри рамки */
+  .dA {
+    bottom: 17px;
+    background: rgba(10,8,18,.42);
+    padding: 4px 12px; border-radius: 999px;
+  }
+  /* B — светлое стекло, перекликается с рамкой */
+  .dB {
+    bottom: 17px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.38);
+    padding: 3px 11px; border-radius: 999px;
+  }
+  /* C — картуш: плашка с кантом сидит НА рамке, рамка «разрезана» */
+  .dC {
+    bottom: 3px;
+    background: var(--back-field, #a8342a);
+    border: 1.5px solid rgba(255,255,255,.55);
+    padding: 3px 12px; border-radius: 999px;
+  }
+  /* D — вырез: рамка молча прерывается, плашки не видно */
+  .dD {
+    bottom: 3px;
+    background: var(--back-field, #a8342a);
+    padding: 5px 14px; border-radius: 999px;
+    color: rgba(255,255,255,.82);
+  }
+  /* E — от руки, без плашки */
+  .dE {
+    position: absolute; left: 50%; bottom: 15px;
+    transform: translateX(-50%) rotate(-2deg);
+    z-index: 2;
+    font-family: 'Caveat', cursive;
+    font-size: 17px; font-weight: 700;
+    color: rgba(255,255,255,.88);
+    text-shadow: 0 1px 3px rgba(0,0,0,.35);
+    white-space: nowrap;
+  }
+
+  .zima    { --back-field: #2b5580; }
+  .mud2    { --back-field: #8a3b2b; }
+  .gorod   { --back-field: #23204a; }
+  .flowers { --back-field: #c34f7d; }
+</style>
+</head>
+<body>
+<h1>Дата и время сбора на рубашке — варианты</h1>
+<div class="sub">Во всех вариантах A–D шрифт: Montserrat 600 (уже есть в приложении) вместо системного жирного — уходит «майнкрафтовость».</div>
+
+<div class="row">
+  <h2>Ряд 1 — как сейчас (0) · A тёмная капсула · B светлое стекло · C картуш на рамке · D вырез на рамке · E от руки</h2>
+  <div class="grid">
+    <div class="cell"><div class="card-back zima"><div class="card-back-inner"><div class="card-back-mark"></div><div class="d0">17.12.26 чт 15:19</div></div></div><span class="tag"><b>0 — сейчас</b></span></div>
+    <div class="cell"><div class="card-back zima"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dA">17.12.26 чт 15:19</div></div></div><span class="tag"><b>A — тёмная капсула</b><br>мягкая, читается на любом поле</span></div>
+    <div class="cell"><div class="card-back zima"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dB">17.12.26 чт 15:19</div></div></div><span class="tag"><b>B — светлое стекло</b><br>в тон рамке, деликатнее А</span></div>
+    <div class="cell"><div class="card-back zima"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dC">17.12.26 чт 15:19</div></div></div><span class="tag"><b>C — картуш</b><br>плашка сидит на рамке и «режет» её</span></div>
+    <div class="cell"><div class="card-back zima"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dD">17.12.26 чт 15:19</div></div></div><span class="tag"><b>D — вырез</b><br>рамка просто прерывается, без плашки</span></div>
+    <div class="cell"><div class="card-back zima"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dE">17.12.26 чт 15:19</div></div></div><span class="tag"><b>E — от руки (Caveat)</b><br>живой стиль, как у надписи-памятки</span></div>
+  </div>
+</div>
+
+<div class="row">
+  <h2>Ряд 2 — те же варианты на терракоте (мудрость 2)</h2>
+  <div class="grid">
+    <div class="cell"><div class="card-back mud2"><div class="card-back-inner"><div class="card-back-mark"></div><div class="d0">17.12.26 чт 15:19</div></div></div><span class="tag"><b>0 — сейчас</b></span></div>
+    <div class="cell"><div class="card-back mud2"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dA">17.12.26 чт 15:19</div></div></div><span class="tag"><b>A — тёмная капсула</b></span></div>
+    <div class="cell"><div class="card-back mud2"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dB">17.12.26 чт 15:19</div></div></div><span class="tag"><b>B — светлое стекло</b></span></div>
+    <div class="cell"><div class="card-back mud2"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dC">17.12.26 чт 15:19</div></div></div><span class="tag"><b>C — картуш</b></span></div>
+    <div class="cell"><div class="card-back mud2"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dD">17.12.26 чт 15:19</div></div></div><span class="tag"><b>D — вырез</b></span></div>
+    <div class="cell"><div class="card-back mud2"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dE">17.12.26 чт 15:19</div></div></div><span class="tag"><b>E — от руки</b></span></div>
+  </div>
+</div>
+
+<div class="row">
+  <h2>Ряд 3 — те же варианты на цветах (розовое поле)</h2>
+  <div class="grid">
+    <div class="cell"><div class="card-back flowers"><div class="card-back-inner"><div class="card-back-mark"></div><div class="d0">17.12.26 чт 15:19</div></div></div><span class="tag"><b>0 — сейчас</b></span></div>
+    <div class="cell"><div class="card-back flowers"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dA">17.12.26 чт 15:19</div></div></div><span class="tag"><b>A — тёмная капсула</b></span></div>
+    <div class="cell"><div class="card-back flowers"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dB">17.12.26 чт 15:19</div></div></div><span class="tag"><b>B — светлое стекло</b></span></div>
+    <div class="cell"><div class="card-back flowers"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dC">17.12.26 чт 15:19</div></div></div><span class="tag"><b>C — картуш</b></span></div>
+    <div class="cell"><div class="card-back flowers"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dD">17.12.26 чт 15:19</div></div></div><span class="tag"><b>D — вырез</b></span></div>
+    <div class="cell"><div class="card-back flowers"><div class="card-back-inner"><div class="card-back-mark"></div><div class="dE">17.12.26 чт 15:19</div></div></div><span class="tag"><b>E — от руки</b></span></div>
+  </div>
+</div>
+</body>
+</html>
