@@ -55,14 +55,9 @@ function save() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
-function load() {
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) {
-      const data = JSON.parse(raw);
-      state = Object.assign(state, data);
-    }
-  } catch (e) {}
+/** Приводит состояние к надёжному виду: поля-контейнеры, порядок карточек,
+    режим сбора. Вызывается после загрузки из localStorage и после импорта бэкапа. */
+function sanitizeState() {
   if (!Array.isArray(state.giftsAccepted)) state.giftsAccepted = [];
   if (!state.giftNotes || typeof state.giftNotes !== 'object') state.giftNotes = {};
   if (!state.collectedAt || typeof state.collectedAt !== 'object') state.collectedAt = {};
@@ -82,6 +77,17 @@ function load() {
             && PACK_BY_KEY[state.aim.pack];
     if (!ok) state.aim = null;
   }
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      state = Object.assign(state, data);
+    }
+  } catch (e) {}
+  sanitizeState();
   // Одноразово даём 4 цветочных карточки (пак «Цветы») — партнёр смотрит
   // пак собранным. Флаг не даёт выдать повторно при следующих запусках.
   if (!state.flowersPreviewGranted) {
@@ -247,6 +253,9 @@ const els = {
   packView: $('pack-view'),
   btnCollectionBack: $('btn-collection-back'),
   btnCollectionClose: $('btn-collection-close'),
+  btnBackup: $('btn-backup'),
+  btnRestore: $('btn-restore'),
+  restoreFile: $('restore-file'),
   completeOverlay: $('complete-overlay'),
   rewardOverlay: $('reward-overlay'),
   rewardRow: $('reward-row'),
@@ -869,6 +878,8 @@ function renderCollection() {
   els.collectionTitle.textContent = 'Коллекция';
   els.collectionProgress.textContent = `Собрано ${got} из ${CARDS.length}`;
   els.btnCollectionBack.classList.add('hidden');
+  els.btnBackup.classList.remove('hidden');
+  els.btnRestore.classList.remove('hidden');
   els.packView.classList.add('hidden');
   els.packsList.classList.remove('hidden');
   openPackKey = null;
@@ -911,6 +922,8 @@ function openPack(key) {
   }
   els.collectionProgress.textContent = `Собрано ${s.got} из ${s.total}`;
   els.btnCollectionBack.classList.remove('hidden');
+  els.btnBackup.classList.add('hidden');
+  els.btnRestore.classList.add('hidden');
   openPackKey = key;
   els.packsList.classList.add('hidden');
   els.packView.classList.remove('hidden');
@@ -941,6 +954,82 @@ function openPack(key) {
 function renderStats() {
   els.statCards.textContent = Object.values(state.collection).reduce((a, b) => a + b, 0);
   els.statWalks.textContent = state.walks;
+}
+
+/* ---------------- бэкап / восстановление прогресса ---------------- */
+
+/** Экспорт прогресса: JSON-файл через нативный шаринг (выбрать контакт/чат/Файлы)
+    или, если шаринг файлов недоступен, обычное скачивание. */
+function doBackup() {
+  const exportState = Object.assign({}, state);   // копия: текущую не трогаем
+  delete exportState.active;      // незавершённая прогулка в бэкап не едет
+  const payload = {
+    app: 'walk-cards',
+    v: 1,
+    exported: new Date().toISOString(),
+    state: exportState
+  };
+  const str = JSON.stringify(payload);
+  const name = 'walk_cards_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+  const file = new File([str], name, { type: 'application/json' });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: 'Гуляю-собираю — бэкап прогресса' })
+      .catch(() => {});           // отмена шаринга пользователем — не ошибка
+  } else {
+    const url = URL.createObjectURL(new Blob([str], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+}
+
+/** Импорт: читает JSON-файл (свой формат с обёрткой {app,...,state} или сырой
+    localStorage-JSON), после подтверждения полностью заменяет прогресс. */
+function doRestore(file) {
+  if (!file) return;
+  const read = file.text ? file.text()
+    : new Response(file).text();                  // старые браузеры без Blob.text()
+  read.then(txt => {
+    let data = JSON.parse(txt);                   // упавший JSON — в catch ниже
+    if (data && typeof data === 'object' && data.app === 'walk-cards' && data.state) {
+      data = data.state;                          // наш формат с обёрткой
+    }
+    const okShape = data && typeof data === 'object' &&
+      typeof data.collection === 'object' && data.collection !== null &&
+      !Array.isArray(data.collection);
+    if (!okShape) throw new Error('shape');
+
+    if (!confirm('Заменить весь прогресс на этом телефоне прогрессом из файла? ' +
+                 'Текущая коллекция, прогулки и подарки будут утеряны.')) {
+      return;
+    }
+    // заменяем целиком: в бэкапе нет ключей — берутся дефолтные, не старые
+    state = Object.assign({
+      collection: {},
+      order: [],
+      collectedAt: {},
+      giftsAccepted: [],
+      giftNotes: {},
+      walks: 0,
+      walksToday: 0,
+      day: '',
+      active: null,
+      aim: null
+    }, data);
+    state.active = null;            // прогулка с другого телефона не продолжится
+    sanitizeState();
+    save();
+    renderStats();
+    renderCollection();             // импорт доступен только в списке паков
+    const got = CARDS.filter(c => state.collection[c.id] > 0).length;
+    alert('Прогресс восстановлен: ' + got + ' карточек, ' + state.walks + ' прогулок.');
+  })
+    .catch(() => alert('Не удалось восстановить: файл не похож на бэкап «Гуляю-собираю».'));
 }
 
 /* ---------------- старт / главный экран ---------------- */
@@ -1604,6 +1693,15 @@ function bindUi() {
   });
   els.btnCollectionBack.addEventListener('click', renderCollection);
   els.btnCollectionClose.addEventListener('click', () => els.collection.classList.add('hidden'));
+  // бэкап/восстановление прогресса
+  els.btnBackup.addEventListener('click', doBackup);
+  els.btnRestore.addEventListener('click', () => {
+    els.restoreFile.value = '';   // чтобы повторно выбрать тот же файл
+    els.restoreFile.click();
+  });
+  els.restoreFile.addEventListener('change', () => {
+    doRestore(els.restoreFile.files && els.restoreFile.files[0]);
+  });
   els.btnCompleteOk.addEventListener('click', () => els.completeOverlay.classList.add('hidden'));
 
   // подарок: подтверждение и отправка ссылкой

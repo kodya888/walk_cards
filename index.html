@@ -90,7 +90,7 @@
   </div>
 
   <!-- версия сборки в уголке (число меняется вместе с VERSION в sw.js) -->
-  <span class="spl-ver" aria-hidden="true">v0.89</span>
+  <span class="spl-ver" aria-hidden="true">v0.90</span>
 
   <div class="spl-veil"></div>
 </div>
@@ -173,8 +173,13 @@
   <div class="collection-head">
     <button id="btn-collection-back" class="icon-btn hidden" title="Назад">←</button>
     <h2 id="collection-title">Коллекция</h2>
+    <!-- бэкап/восстановление прогресса: видны только в списке паков,
+         у пака не мешают (прогресс общий, не по паку) -->
+    <button type="button" id="btn-backup" class="icon-btn collection-util hidden" title="Бэкап прогресса">💾</button>
+    <button type="button" id="btn-restore" class="icon-btn collection-util hidden" title="Восстановить прогресс">📥</button>
     <button id="btn-collection-close" class="icon-btn">✕</button>
   </div>
+  <input id="restore-file" type="file" accept=".json,application/json" hidden>
   <p class="muted" id="collection-progress"></p>
   <div id="packs-list" class="packs-list"></div>
   <div id="pack-view" class="hidden">
@@ -254,6 +259,6 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/lottie-web/lottie.min.js"></script>
 <script src="cards.js?v=34"></script>
-<script src="app.js?v=65"></script>
+<script src="app.js?v=66"></script>
 </body>
 </html>
