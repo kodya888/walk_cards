@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css?v=68">
 <link rel="stylesheet" href="style.css?v=67">
 </head>
 <body>
@@ -90,12 +90,49 @@
   </div>
 
   <!-- версия сборки в уголке (число меняется вместе с VERSION в sw.js) -->
-  <span class="spl-ver" aria-hidden="true">v0.100</span>
+  <span class="spl-ver" aria-hidden="true">v0.101</span>
 
   <div class="spl-veil"></div>
 </div>
 
-<div id="map"></div>
+<!-- ЭКРАН ПРОГУЛКИ «КОЛЬЦА» (v0.101): карты больше нет.
+     Покой: пустые кольца + кнопка «Вперед».
+     Прогулка: кольца наполняются метрами (GPS в фоне),
+     замкнутое кольцо = кнопка «Забрать награду» (3 карточки). -->
+<div id="walk-screen">
+  <div class="w-top">
+    <div class="w-title">Прогулка</div>
+    <div class="w-chips">
+      <div class="chip">🔥 <b id="chip-cards">0</b></div>
+      <div class="chip" id="chip-time">🕑 --:--</div>
+    </div>
+  </div>
+
+  <div class="w-mid">
+    <div class="rings-box">
+      <svg id="rings-svg" class="rings" viewBox="0 0 330 330" aria-hidden="true"></svg>
+      <div class="flash" id="rings-flash"></div>
+    </div>
+
+    <div class="w-label">
+      <div class="big" id="ring-num">0 <small>м</small></div>
+      <div class="sub" id="ring-sub">Жду координаты GPS…</div>
+    </div>
+
+    <div class="w-row">
+      <div class="mini">Всего сегодня: <b id="row-walked">0 м</b></div>
+      <div class="mini">Собрано: <b id="row-cards">0</b> · потолок <b>15</b></div>
+    </div>
+
+    <div class="day-strip" id="day-strip"></div>
+  </div>
+
+  <div class="w-bottom">
+    <button id="btn-claim" class="claim-btn hidden" type="button"></button>
+    <button id="btn-go" class="fab" type="button">Вперед</button>
+    <button id="btn-finish" class="hud-btn danger hidden" type="button">Закончить</button>
+  </div>
+</div>
 
 <!-- верхняя панель: счетчики слева, справа столбик — коллекция (крупнее) -->
 <header id="topbar">
@@ -106,20 +143,7 @@
   </div>
 </header>
 
-<!-- индикатор статуса прогулки -->
-<div id="hud" class="hidden">
-  <div id="hud-text">Ищем тебя на карте…</div>
-  <div id="hud-distance"></div>
-  <div class="hud-row">
-    <button id="btn-cancel" class="hud-btn danger">Закончить</button>
-  </div>
-</div>
-
-<!-- главный экран: круг вокруг тебя, кнопка «Вперед» запускает квест -->
-<div id="go-hint">Выйди за круг</div>
-<button id="btn-go" class="fab">Вперед</button>
-
-<!-- «Что собираем?»: чип над подсказкой, тапом открывает выбор режима сбора -->
+<!-- «Что собираем?»: чип над кнопками, тапом открывает выбор режима сбора -->
 <button id="btn-aim" class="aim-chip hidden" type="button">Случайно</button>
 
 <!-- выбор режима сбора: Случайно и Выбор ×1 — бесплатные, ×2/×3 — замок (позже платно) -->
@@ -162,7 +186,7 @@
 
 <!-- оверлей награды: до трёх карточек рубашкой вверх, открываются тапом -->
 <div id="reward-overlay" class="overlay hidden">
-  <h2 class="reward-title">Награда за прогулку</h2>
+  <h2 class="reward-title" id="reward-title">Награда за прогулку</h2>
   <div id="reward-row" class="reward-row"></div>
   <p class="tap-hint" id="reward-hint">Нажми на карточку — она откроется и улетит</p>
   <button id="btn-reward-ok" class="primary-btn hidden">Забрать</button>
@@ -251,14 +275,25 @@
   <button id="btn-gs-back" class="ghost-btn gs-back">К карточке</button>
 </div>
 
-<!-- отладка -->
-<div id="debug" class="hidden">
-  <button id="btn-sim-350">пройти 350 м</button>
+<!-- сводка прогулки: «Закончить» → км, кольца; выйти или продолжить -->
+<div id="summary" class="overlay hidden">
+  <div class="summary-box">
+    <h2>Прогулка</h2>
+    <p class="sum-km" id="summary-km"></p>
+    <p class="sum-cards" id="summary-cards"></p>
+    <p class="muted" id="summary-lost"></p>
+    <button id="btn-summary-ok" class="primary-btn">Закончить</button>
+    <button id="btn-summary-cont" class="ghost-btn">Продолжить гулять</button>
+  </div>
 </div>
 
-<script src="vendor/leaflet/leaflet.js"></script>
+<!-- отладка -->
+<div id="debug" class="hidden">
+  <button id="btn-sim-350">+350 м</button>
+</div>
+
 <script src="vendor/lottie-web/lottie.min.js"></script>
-<script src="cards.js?v=34"></script>
-<script src="app.js?v=72"></script>
+<script src="cards.js?v=35"></script>
+<script src="app.js?v=73"></script>
 </body>
 </html>

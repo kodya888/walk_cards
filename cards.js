@@ -1615,11 +1615,14 @@ const CARD_BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
  *  - когда собраны ВСЕ паки — падают сразу 3 любые карточки (дубли);
  *  - при цели: собранный целевой пак игнорируется (работает как «Случайно»),
  *    если несобранных меньше слотов — недостающие уходят в общий пул;
- *  - в одной прогулке без дублей (кроме ветки «всё собрано»);
+ *  - в одном заборе без дублей (кроме ветки «всё собрано»);
  *  - внутри пака карточка случайная, шанс редкой зависит от mode:
  *    'route' — всегда редкая, 'point' — 15–50 % по frac, иначе обычная.
+ *
+ * count: сколько карточек выпадет (v0.101: кольцо = 3, несколько колец
+ * забираются пачкой; по умолчанию 3 — как в старой прогулке).
  */
-function pickRewards(mode, frac = 0, aim = null) {
+function pickRewards(mode, frac = 0, aim = null, count = 3) {
   const owns = (typeof state !== 'undefined' && state.collection) || {};
   const notOwned = c => !(owns[c.id] > 0);
 
@@ -1648,7 +1651,7 @@ function pickRewards(mode, frac = 0, aim = null) {
     .sort(() => Math.random() - 0.5);
 
   const out = [];
-  let remain = 3;
+  let remain = Math.max(1, count | 0);
 
   // «Выбор ×N»: первые слоты — из целевого пака (несобранного; иначе цель игнорируется)
   if (aim && aim.slots > 0 && aim.slots <= 3 && packUnowned(aim.pack).length) {
@@ -1666,13 +1669,17 @@ function pickRewards(mode, frac = 0, aim = null) {
       if (card) { out.push(card); remain--; }
     }
   } else {
-    // без цели — как раньше, по одному из трёх случайных паков
-    out.push(...packs.slice(0, 3).map(pickFromPack).filter(Boolean));
+    // без цели — по одному из случайных паков, пока не наберём remain
+    for (const p of packs) {
+      if (out.length >= remain) break;
+      const card = pickFromPack(p);
+      if (card) out.push(card);
+    }
   }
 
-  // всё собрано — три дубля из любых
+  // всё собрано — дубли из любых
   if (!out.length) {
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < remain; i++) {
       out.push(CARDS[Math.floor(Math.random() * CARDS.length)]);
     }
   }

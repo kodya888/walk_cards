@@ -3,14 +3,14 @@
    поднимай номер версии (ниже и в ?v=... у тегов в index.html),
    иначе телефон покажет старую копию. */
 
-const VERSION = 'wc-v102';
+const VERSION = 'wc-v103';
 
 const ASSETS = [
   './',
   'index.html',
-  'style.css?v=67',
-  'app.js?v=72',
-  'cards.js?v=34',
+  'style.css?v=68',
+  'app.js?v=73',
+  'cards.js?v=35',
   'fonts/caveat-cyrillic.woff2',
   'fonts/caveat-latin.woff2',
   'fonts/cormorant_mudrost.woff2',
@@ -19,13 +19,6 @@ const ASSETS = [
   'img/backs/mudrost_logo.svg',
   'vendor/lottie-web/lottie.min.js',
   'manifest.json',
-  'vendor/leaflet/leaflet.css',
-  'vendor/leaflet/leaflet.js',
-  'vendor/leaflet/images/marker-icon.png',
-  'vendor/leaflet/images/marker-icon-2x.png',
-  'vendor/leaflet/images/marker-shadow.png',
-  'vendor/leaflet/images/layers.png',
-  'vendor/leaflet/images/layers-2x.png',
   'img/1_letopisets_dvora.svg',
   'img/2-nochnoy_smotritel_fonarey.svg',
   'img/3_inspektor_pirozhkov.svg',

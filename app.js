@@ -7,21 +7,23 @@
 // номер сборки: единственный источник версии для бейджей
 // (заставка + экран карты). При любом пуше правится руками здесь,
 // рядом с VERSION в sw.js
-const BUILD = 'v0.100';
+const BUILD = 'v0.101';
 
 const CFG = {
-  CIRCLE_R: 250,          // радиус круга квеста «выйди за круг», м
-  ACC_MAX: 60,            // замеры с точностью хуже 60 м не засчитываем
-  CONFIRM: 2,             // сколько замеров подряд нужно для срабатывания
-  TICK_MS: 4000,          // как часто обрабатывать позицию
-  LIMITS_ENABLED: false,  // дневной лимит выключен (для теста; вернуть, когда появится монетизация)
-  LIMIT_TIERS: [          // дневной лимит карточек по «прокачке» (всего прогулок)
-    { from: 0,  limit: 2 },
-    { from: 5,  limit: 3 },
-    { from: 15, limit: 4 },
-    { from: 30, limit: 5 }
-    // анлим — в будущем за купленный пак (снимать лимит через флаг в save)
-  ],
+  ACC_MAX: 60,            // GPS-замеры с точностью хуже 60 м дистанцию не пополняют
+  TICK_MS: 4000,          // как часто обрабатывать позицию (троттлинг GPS)
+  /* Новая прогулка «кольца» (v0.101, замысел 2026-12-20/21): карта убрана,
+     после «Вперед» экран накопительных колец. Кольцо замыкается каждые
+     RING_STEP метров (накопительно: 250 / 500 / …), замкнутое кольцо =
+     кнопка «Забрать награду» — RING_CARDS карточек. Фильтры дистанции
+     против читера и квартирного дрейфа: точный GPS, скорость в пределах
+     ходьбы, слишком мелкий дрейф не считается. */
+  RING_STEP: 250,         // метров на кольцо (накопительно)
+  RING_MAX: 5,            // колец максимум за прогулку (= потолок 15 карточек)
+  RING_CARDS: 3,          // карточек за одно кольцо
+  DAY_CAP: 15,            // потолок карточек в день (вместо старых LIMIT_TIERS)
+  SPEED_MAX_KMH: 12,      // быстрее — считаем, что едет машина: дистанцию не считать
+  SPEED_MIN_MS: 0.35,     // медленнее 0,35 м/с — стоит/дрейф в квартире: не считать
   // режимы сбора «Что собираем?»: paid — пока не продаётся (замок в UI, заглушка
   // «скоро»); когда появится оплата — unlock хранится отдельно, правится aimUnlocked()
   AIM_MODES: [
@@ -30,8 +32,7 @@ const CFG = {
     { key: 'x2',     label: 'Выбор ×2',  paid: true },
     { key: 'x3',     label: 'Выбор ×3',  paid: true }
   ],
-  ZOOM: 15.8,             // стартовый масштаб: круг 250 м чуть меньше экрана
-  ZOOM_SNAP: 0,           // разрешаем дробный зум (иначе 15.8 округлится до 16)
+  ZOOM: 15.8,             // (карта убрана в v0.101; оставлен для совместимости бэкапов)
   DEFAULT_CENTER: [56.3269, 44.0059] // Нижний Новгород
 };
 
@@ -50,9 +51,9 @@ let state = {
   previewBloomGranted: false,     // одноразовый тестовый «Живой букет» в коллекции
   previewSmileyGranted: false,    // одноразовый тестовый «Цветок-весельчак» в коллекции
   walks: 0,
-  walksToday: 0,                  // карточек за сегодня
+  cardsToday: 0,                  // карточек собрано за сегодня (для потолка DAY_CAP)
   day: '',                        // 'ГГГГ-ММ-ДД' — сброс дневного счётчика
-  active: null,                   // текущая прогулка
+  active: null,                   // текущая прогулка (кольца)
   aim: null                       // режим «Что собираем?»: null | {mode:'x1'.., pack:key}
 };
 
@@ -69,7 +70,13 @@ function sanitizeState() {
   if (!Array.isArray(state.order)) {          // переход со старой версии
     state.order = CARDS.filter(c => state.collection[c.id] > 0).map(c => c.id);
   }
-  state.order = [...new Set(state.order)].filter(id => CARD_BY_ID[id]);
+  // потолок дня: старые версии считали «прогулки за сегодня» — не совместимо
+  if (!Number.isFinite(state.cardsToday)) state.cardsToday = 0;
+  // активная прогулка от старой карты-версии (без walked) не продолжается
+  if (state.active && (!Number.isFinite(state.active.walked) ||
+                       !Number.isFinite(state.active.claimed))) {
+    state.active = null;
+  }
   // собранные, но потерявшие позицию карточки — дописать в конец (страховка)
   Object.keys(state.collection).forEach(id => {
     if (state.collection[id] > 0 && CARD_BY_ID[id] && !state.order.includes(id)) {
@@ -172,20 +179,18 @@ function rollDay() {
   const key = todayKey();
   if (state.day !== key) {
     state.day = key;
-    state.walksToday = 0;
+    state.cardsToday = 0;
   }
 }
 
+/* потолок карточек в день (v0.101): одно число вместо старых лимитов по прогулкам */
 function dailyLimit() {
-  if (!CFG.LIMITS_ENABLED) return Infinity;
-  let limit = CFG.LIMIT_TIERS[0].limit;
-  CFG.LIMIT_TIERS.forEach(t => { if (state.walks >= t.from) limit = t.limit; });
-  return limit;
+  return CFG.DAY_CAP;
 }
 
 function cardsLeftToday() {
   rollDay();
-  return Math.max(0, dailyLimit() - (state.walksToday || 0));
+  return Math.max(0, dailyLimit() - (state.cardsToday || 0));
 }
 
 /* ---------------- геометрия ---------------- */
@@ -222,16 +227,28 @@ function fmtDist(m) {
 const $ = id => document.getElementById(id);
 
 const els = {
-  mapEl: $('map'),
   statCards: $('stat-cards'),
   statWalks: $('stat-walks'),
   btnCollection: $('btn-collection'),
-  hud: $('hud'),
-  hudText: $('hud-text'),
-  hudDist: $('hud-distance'),
-  btnCancel: $('btn-cancel'),
+  walkScreen: $('walk-screen'),
+  ringsSvg: $('rings-svg'),
+  ringsFlash: $('rings-flash'),
+  ringNum: $('ring-num'),
+  ringSub: $('ring-sub'),
+  rowWalked: $('row-walked'),
+  rowCards: $('row-cards'),
+  dayStrip: $('day-strip'),
   btnGo: $('btn-go'),
-  goHint: $('go-hint'),
+  btnFinish: $('btn-finish'),
+  btnClaim: $('btn-claim'),
+  chipCards: $('chip-cards'),
+  chipTime: $('chip-time'),
+  summary: $('summary'),
+  summaryKm: $('summary-km'),
+  summaryCards: $('summary-cards'),
+  summaryLost: $('summary-lost'),
+  btnSummaryOk: $('btn-summary-ok'),
+  btnSummaryCont: $('btn-summary-cont'),
   btnAim: $('btn-aim'),
   aimOverlay: $('aim-overlay'),
   aimModes: $('aim-modes'),
@@ -265,6 +282,7 @@ const els = {
   restoreFile: $('restore-file'),
   completeOverlay: $('complete-overlay'),
   rewardOverlay: $('reward-overlay'),
+  rewardTitle: $('reward-title'),
   rewardRow: $('reward-row'),
   rewardHint: $('reward-hint'),
   btnRewardOk: $('btn-reward-ok'),
@@ -309,12 +327,10 @@ const els = {
   btnSim350: $('btn-sim-350')
 };
 
-/* ---------------- карта ---------------- */
+/* ---------------- геометрия колец ----------------
+   Карты больше нет (v0.101, «карту фтопку»): экран прогулки — SVG-кольца,
+   GPS работает в фоне и только копит метры. */
 
-let map = null;
-let meMarker = null;
-let layerGroup = null;      // всё, что относится к активной прогулке
-let homeLayer = null;       // «спокойный» круг главного экрана
 let openPackKey = null;     // какой пак открыт в галерее (null — список паков)
 
 let me = null;              // {lat,lng,acc}
@@ -322,39 +338,10 @@ let simulate = false;       // включён ли симулятор
 let lastTick = 0;
 let watchId = null;
 
-function initMap() {
-  map = L.map('map', {
-    zoomControl: false,
-    attributionControl: true,
-    zoomSnap: CFG.ZOOM_SNAP
-  }).setView(CFG.DEFAULT_CENTER, CFG.ZOOM);
-
-  // стандартные бесплатные плитки OSM; тёмную «ночную» раскраску даёт CSS-фильтр
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-  }).addTo(map);
-
-  homeLayer = L.layerGroup().addTo(map);
-
-  L.control.zoom({ position: 'bottomright' }).addTo(map);
-  layerGroup = L.layerGroup().addTo(map);
-}
-
-function meIconHtml() { return '<div class="me-dot"></div>'; }
-
-function updateMeMarker() {
-  if (!me) return;
-  if (meMarker) {
-    meMarker.setLatLng([me.lat, me.lng]);
-  } else {
-    meMarker = L.marker([me.lat, me.lng], {
-      icon: L.divIcon({ className: 'me-icon', html: meIconHtml(), iconSize: [26, 26], iconAnchor: [13, 13] }),
-      zIndexOffset: 1000,
-      interactive: false
-    }).addTo(map);
-  }
-}
+/* оформление колец: цвет внутр→внешн — выбор партнёра 2026-12-21 */
+const RING_COLORS = ['#ffb020', '#3ecf8e', '#ff6b9d', '#a3e635', '#7c5cff'];
+const RING_RADII = [58, 76, 94, 112, 130];  // накопительно: внутр = 250 м … внешн = 1250 м
+const RING_C = 165;                          // центр SVG-холста 330×330
 
 /* ---------------- геолокация ---------------- */
 
@@ -376,19 +363,14 @@ function onPosition(pos) {
   if (simulate) return;
   const c = pos.coords;
   me = { lat: c.latitude, lng: c.longitude, acc: c.accuracy };
-  updateMeMarker();
-  if (!state.active) {
-    // квест не идёт — круг «наводится» на тебя, карта следует
-    map.panTo([me.lat, me.lng], { animate: true, duration: 0.6 });
-    drawIdleCircle();
-  }
   tick(true);
 }
 
 function onGeoError(err) {
   console.warn('geo error', err);
-  if (!me) {
-    els.hudText.textContent = 'Не вижу тебя на карте. Разреши геолокацию.';
+  if (!me && !state.active) {
+    els.ringSub.textContent = 'Разреши геолокацию — кольца ждут тебя на улице';
+    els.ringSub.classList.remove('ready');
   }
 }
 
@@ -698,8 +680,9 @@ function hideCard() {
    Первый тап — карточка переворачивается. Второй тап — улетает вверх,
    падает следующая. Последняя улетела — появляется «Забрать». */
 
-function showRewards(cards) {
+function showRewards(cards, title) {
   let idx = 0;
+  if (els.rewardTitle && title) els.rewardTitle.textContent = title;
   els.btnRewardOk.classList.add('hidden');
   els.rewardHint.textContent = 'Нажми на карточку — она откроется';
   els.rewardHint.classList.remove('hidden');
@@ -827,6 +810,7 @@ function showRewards(cards) {
 function hideRewards() {
   els.rewardOverlay.classList.add('hidden');
   destroyLotties();
+  if (state.active) renderWalk();          // вернулись к кольцам — свели счётчик
   if (pendingComplete) {
     // всё собрано — после награды показываем поздравление
     pendingComplete = false;
@@ -1023,7 +1007,7 @@ function doRestore(file) {
       giftsAccepted: [],
       giftNotes: {},
       walks: 0,
-      walksToday: 0,
+      cardsToday: 0,
       day: '',
       active: null,
       aim: null
@@ -1039,21 +1023,6 @@ function doRestore(file) {
     .catch(() => alert('Не удалось восстановить: файл не похож на бэкап «Гуляю-собираю».'));
 }
 
-/* ---------------- старт / главный экран ---------------- */
-
-/* «Спокойный» круг главного экрана: рисуется вокруг тебя до старта.
-   Пока квест не начат — центрируется по GPS; после «Вперед» круг
-   замирает на месте, двигается только точка. */
-function drawIdleCircle() {
-  if (!me || state.active) return;
-  homeLayer.clearLayers();
-  L.circle([me.lat, me.lng], {
-    radius: CFG.CIRCLE_R, color: '#7c5cff', weight: 2,
-    fillColor: '#7c5cff', fillOpacity: 0.05, className: 'home-ring'
-  }).addTo(homeLayer);
-}
-
-/** Вернуть главный экран: круг вокруг тебя + кнопка «Вперед». */
 /* ---------------- режим сбора «Что собираем?» ---------------- */
 
 function aimModeInfo(key) {
@@ -1192,153 +1161,307 @@ function applyAim() {
   updateAimChip();
 }
 
-function showMainScreen() {
-  layerGroup.clearLayers();
-  els.hud.classList.add('hidden');
-  els.btnGo.classList.remove('hidden');
-  els.goHint.classList.remove('hidden');
-  updateAimChip();
-  els.goHint.textContent = 'Выйди за круг';
-  drawIdleCircle();
+/* ---------------- экран прогулки: кольца ----------------
+   Один экран на два состояния: покой (кольца пустые, кнопка «Вперед»)
+   и прогулка (кольца наполняются метрами, кнопка «Забрать награду»).
+   Карты больше нет — GPS работает в фоне и только копит метры. */
+
+/** Готовые метки колец (SVG-элементы) — создаются один раз, дальше
+    только меняется дуга (stroke-dashoffset) и классы. */
+let ringEls = null;
+
+function buildRings() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (name, attrs) => {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  };
+  els.ringsSvg.innerHTML = '';
+  ringEls = [];
+  for (let i = CFG.RING_MAX - 1; i >= 0; i--) {     // рисуем от внешнего к внутреннему
+    const r = RING_RADII[i];
+    const col = RING_COLORS[i % RING_COLORS.length];
+    // серый контур = «цель», виден всегда
+    const track = mk('circle', { cx: RING_C, cy: RING_C, r, fill: 'none',
+                                 'stroke-width': 13, class: 'ring-track' });
+    els.ringsSvg.appendChild(track);
+    // цветная дуга прогресса; ringEls[i] = кольцо i (0 — внутреннее),
+    // чтобы renderWalk совпадал с порядком массива, а не отрисовки
+    const circ = 2 * Math.PI * r;
+    const arc = mk('circle', { cx: RING_C, cy: RING_C, r, fill: 'none', stroke: col,
+                               'stroke-width': 13, 'stroke-linecap': 'round',
+                               'stroke-dasharray': circ, 'stroke-dashoffset': circ,
+                               style: 'color:' + col,
+                               transform: 'rotate(-90 ' + RING_C + ' ' + RING_C + ')' });
+    els.ringsSvg.appendChild(arc);
+    ringEls[i] = arc;
+  }
+}
+
+/** Насколько колец набрано метрами и сколько из них ждут «Забрать». */
+function ringCounts() {
+  if (!state.active) return { full: 0, pending: 0 };
+  const a = state.active;
+  const full = Math.max(0, Math.min(CFG.RING_MAX, Math.floor(a.walked / CFG.RING_STEP)));
+  const claimed = Math.max(0, Math.min(CFG.RING_MAX, a.claimed));
+  return { full, pending: full - claimed };
+}
+
+/** Перерисовать весь экран (кольца, метки, кнопки). */
+function renderWalk() {
+  if (!ringEls) buildRings();
+  const a = state.active;
+  const walked = a ? Math.round(a.walked) : 0;
+  const claimed = a ? a.claimed : 0;
+  const { full, pending } = ringCounts();
+
+  // дуги: у ещё не достигнутых колец дуга нулевая (только контур)
+  for (let i = 0; i < ringEls.length; i++) {
+    const ring = ringEls[i];              // i == 0 — внутреннее (250 м)
+    const tgt = (i + 1) * CFG.RING_STEP;
+    const circ = 2 * Math.PI * RING_RADII[i];
+    let cls = 'ring-arc', off = circ, extra = 'color:' + RING_COLORS[i];
+    if (full >= i + 1) {
+      if (i < claimed) {
+        cls = 'ring-done'; off = 0;       // забранное — полное, мягкое свечение
+      } else {
+        cls = 'ring-pending'; off = 0;    // замкнуто, но не забрано — пульсирует
+      }
+    } else if (i === full && a) {
+      // текущее: дуга = пройденный остаток к цели
+      const prog = a.walked / tgt;
+      if (prog > 0.01) { cls = 'ring-cur'; off = circ * (1 - prog); }
+    }
+    ring.setAttribute('class', cls);
+    ring.setAttribute('stroke-dashoffset', off);
+    ring.setAttribute('style', extra);
+  }
+
+  // центральная метка и подсказка
+  els.ringNum.innerHTML = (a ? walked : 0) + ' <small>м</small>';
+  els.ringSub.classList.remove('ready');
+  if (!a) {
+    els.ringSub.textContent =
+      'Тапни «Вперед» — гуляй и собирай кольца. Кольцо каждые ' + CFG.RING_STEP + ' м';
+  } else if (pending > 0) {
+    els.ringSub.textContent =
+      (cardsLeftToday() <= 0
+        ? 'замкнуто колец: ' + pending + ' — потолок дня ' + CFG.DAY_CAP
+        : pending === 1 ? 'кольцо замкнуто — награда готова'
+                        : 'замкнуто колец: ' + pending + ' — награда готова');
+    els.ringSub.classList.add('ready');
+  } else {
+    const next = (full + 1) * CFG.RING_STEP;
+    const need = Math.max(0, next - walked);
+    els.ringSub.textContent = 'ещё ' + fmtDist(need) + ' до следующего кольца';
+  }
+
+  // ряды под кольцами
+  els.rowWalked.textContent = fmtDist(walked);
+  els.rowCards.textContent = claimed * CFG.RING_CARDS;
+
+  // лента дня: сколько колец забрано
+  els.dayStrip.innerHTML = '';
+  for (let i = 0; i < CFG.RING_MAX; i++) {
+    const dot = document.createElement('i');
+    dot.style.color = RING_COLORS[i];
+    if (i < claimed) dot.classList.add('on');
+    els.dayStrip.appendChild(dot);
+  }
+
+  // чипы верхней панели
+  els.chipCards.textContent = state.cardsToday;
+  const d = new Date();
+  els.chipTime.textContent = '🕑 ' +
+    String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+
+  // кнопки: «Вперед» (покой) или «Забрать»+«Закончить» (прогулка);
+  // во время прогулки выбор сбора не нужен
+  els.walkScreen.classList.toggle('walking', !!a);
+  els.btnGo.classList.toggle('hidden', !!a);
+  els.btnFinish.classList.toggle('hidden', !a);
+  els.btnClaim.classList.toggle('hidden', !a);
+  els.btnAim.classList.toggle('hidden', !!a);
+  if (a) renderClaim(pending);
+  if (!a && !me) {
+    els.ringSub.textContent = 'Жду координаты GPS… включи геолокацию';
+  }
+}
+
+/* Кнопка «Забрать награду»: тусклая с целью, яркая когда кольца замкнуты. */
+function renderClaim(pending) {
+  const btn = els.btnClaim;
+  const left = cardsLeftToday();
+  if (pending === 0) {
+    btn.classList.remove('ready');
+    btn.disabled = true;
+    const next = (ringCounts().full + 1) * CFG.RING_STEP;
+    btn.innerHTML = '<span class="dim">Кольцо не замкнуто · цель ' + fmtDist(next) + '</span>';
+    return;
+  }
+  const n = Math.min(pending, Math.ceil(left / CFG.RING_CARDS)); // кольца, на которые хватает потолка
+  if (left <= 0) {
+    btn.classList.remove('ready');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="dim">Потолок дня — ' + CFG.DAY_CAP +
+      ' карточек · замкнуто колец: ' + pending + '</span>';
+    return;
+  }
+  if (n === 0) {
+    btn.classList.remove('ready');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="dim">Дожди завтра — потолок дня ближе</span>';
+    return;
+  }
+  btn.classList.add('ready');
+  btn.disabled = false;
+  if (n === 1) {
+    btn.innerHTML = '<span>Забрать награду</span>' +
+      '<span class="cards-ico"><i></i><i></i></span><span>3 карточки</span>';
+  } else {
+    btn.innerHTML = '<span>Забрать награду</span><span class="mult">×' + n + '</span>' +
+      '<span>' + (n * CFG.RING_CARDS) + ' карточек</span>';
+  }
 }
 
 function startWalk() {
   if (!me) {
-    els.goHint.textContent = 'Жду координаты GPS… включи геолокацию.';
+    els.ringSub.textContent = 'Жду координаты GPS… включи геолокацию';
     return;
   }
-
   rollDay();
-  if (cardsLeftToday() <= 0) {
-    els.goHint.textContent =
-      'Дневной лимит карточек исчерпан — новая карточка завтра. ' +
-      'Гуляешь дальше ради удовольствия? Прогулка без награды: «Закончить» сейчас.';
-    return;
-  }
-
-  state.active = { mode: 'circle', start: { lat: me.lat, lng: me.lng }, streak: 0 };
+  state.active = {
+    startedAt: Date.now(),
+    start: { lat: me.lat, lng: me.lng },     // точка старта (для читера-фильтров не критична)
+    walked: 0,                               // накопленные метры
+    claimed: 0,                              // забрано колец
+    prev: { lat: me.lat, lng: me.lng, t: Date.now() }  // прошлый замер (для скорости)
+  };
   save();
-  homeLayer.clearLayers();
-  drawActive();
+  renderWalk();
   tick(true);
 }
 
-/* ---------------- отрисовка активной прогулки ---------------- */
-
-function drawActive() {
-  layerGroup.clearLayers();
-  const a = state.active;
-  if (!a) return;
-
-  els.btnGo.classList.add('hidden');
-  els.goHint.classList.add('hidden');
-  els.btnAim.classList.add('hidden');   // во время прогулки выбор сбора не нужен
-  els.hud.classList.remove('hidden');
-  els.hudDist.textContent = '';
-  els.hudText.textContent = 'Выйди за круг';
-
-  // круг замирает на месте старта (точка GPS идёт дальше)
-  L.circle([a.start.lat, a.start.lng], {
-    radius: CFG.CIRCLE_R, color: '#7c5cff', weight: 2,
-    fillColor: '#7c5cff', fillOpacity: 0.05, className: 'home-ring'
-  }).addTo(layerGroup);
-
-  map.setView([a.start.lat, a.start.lng], CFG.ZOOM);
-}
-
-/* ---------------- обработка позиции ---------------- */
+/* ---------------- копим метры по GPS ---------------- */
 
 function tick(force) {
-  if (!state.active || !me) return;
   const now = Date.now();
   if (!force && now - lastTick < CFG.TICK_MS) return;
   lastTick = now;
+  if (!me) return;
 
   const a = state.active;
-  const dist = haversine(me, a.start);
-  const ok = dist > CFG.CIRCLE_R + 15;
-  els.hudDist.textContent = fmtDist(dist) + ' от центра';
-
-  if (me.acc != null && me.acc > CFG.ACC_MAX) {
-    els.hudDist.textContent += ' · GPS неточный';
-    return;
-  }
-
-  if (ok) {
-    a.streak = (a.streak || 0) + 1;
-  } else {
-    a.streak = 0;
-  }
-
-  if (a.streak >= CFG.CONFIRM) {
-    success();
-  }
-}
-
-function success() {
-  const a = state.active;
-  if (!a) return;
-
-  /* вибрация события (Android Chrome; iOS Safari не поддерживает — молча пропускаем).
-     Выход за круг — двойной «тук-тук». */
-  try {
-    if (navigator.vibrate) navigator.vibrate([110, 100, 110]);
-  } catch (e) { /* вибрация недоступна — не важно */ }
-
-  finishWalk();
-}
-
-function finishWalk() {
-  const a = state.active;
-  const frac = Math.min(1, Math.max(0, (haversine(me, a.start) - CFG.CIRCLE_R) / CFG.CIRCLE_R));
-
+  if (!a) { if (!simulate) renderWalk(); return; }
   rollDay();
 
-  // награда только если дневной лимит ещё не исчерпан
-  if (cardsLeftToday() <= 0) {
-    state.active = null;
-    save();
-    showMainScreen();
-    els.goHint.textContent =
-      'Дневной лимит карточек исчерпан — новая карточка завтра. До завтра!';
-    return;
+  if (!me.acc) me.acc = 999;
+  const prev = a.prev || me;
+  const dt = Math.max(0.5, (now - (prev.t || now)) / 1000);   // сек между замерами
+  const step = haversine(prev, me);
+
+  const accOk = me.acc <= CFG.ACC_MAX;
+  const kmh = step / dt * 3.6;
+  let added = 0;
+  if (accOk && kmh >= CFG.SPEED_MIN_MS * 3.6 && kmh <= CFG.SPEED_MAX_KMH) {
+    added = step;
+    a.walked = Math.min(CFG.RING_MAX * CFG.RING_STEP, a.walked + step);
+  }
+  a.prev = { lat: me.lat, lng: me.lng, t: now };
+
+  // кольцо замкнулось — «тук-тук» (iOS молчит, Android вибрирует)
+  const { full } = ringCounts();
+  const wasFull = Math.min(CFG.RING_MAX, Math.floor((a.walked - added) / CFG.RING_STEP));
+  if (added > 0 && full > wasFull) {
+    try { if (navigator.vibrate) navigator.vibrate([110, 100, 110]); } catch (e) {}
+    flashRings();
   }
 
+  save();
+  renderWalk();
+}
+
+function flashRings() {
+  const f = els.ringsFlash;
+  if (!f) return;
+  f.classList.remove('go');
+  void f.offsetWidth;                 // перезапуск анимации
+  f.classList.add('go');
+}
+
+/* ---------------- забрать награду кольца ---------------- */
+
+function claimRings() {
+  const a = state.active;
+  if (!a) return;
+  rollDay();
+  const { pending } = ringCounts();
+  const left = cardsLeftToday();
+  const n = Math.min(pending, Math.ceil(left / CFG.RING_CARDS));
+  if (n <= 0 || left <= 0) { renderWalk(); return; }
+  const count = Math.min(left, n * CFG.RING_CARDS);   // сколько карточек реально капнет
+
   const wasComplete = CARDS.every(c => (state.collection[c.id] || 0) > 0);
-  const cards = pickRewards('circle', frac, aimForReward());   // до 3 карточек
+  const cards = pickRewards('circle', 0, aimForReward(), count);   // с учётом «Выбор ×N»
   const collectedNow = Date.now();     // дата-время на рубашке — момент сбора
   cards.forEach(card => {
     state.collection[card.id] = (state.collection[card.id] || 0) + 1;
     state.collectedAt[card.id] = collectedNow;
-    // последняя выпавшая карточка — всегда первая в галерее:
-    // убираем её из старой позиции и дописываем в конец order
+    // последняя выпавшая карточка — всегда первая в галерее
     state.order = (state.order || []).filter(id => id !== card.id);
     state.order.push(card.id);
   });
   if (!wasComplete && CARDS.every(c => (state.collection[c.id] || 0) > 0)) {
     pendingComplete = true;
   }
-  state.walksToday = (state.walksToday || 0) + 1;
+  a.claimed = Math.min(CFG.RING_MAX, a.claimed + n);
+  state.cardsToday = (state.cardsToday || 0) + cards.length;
+  save();
+
+  // «тук» + вспышка — кольцо перешло в «забранное»
+  try { if (navigator.vibrate) navigator.vibrate([60, 60, 60]); } catch (e) {}
+  renderWalk();
+  renderStats();
+  flashRings();
+  showRewards(cards, 'Кольцо замкнуто!');
+}
+
+/* ---------------- закончить прогулку: сводка ---------------- */
+
+function showSummary() {
+  const a = state.active;
+  if (!a) return;
+  const { pending } = ringCounts();
+  const km = (a.walked / 1000).toFixed(2).replace('.', ',');
+  els.summaryKm.textContent = fmtDist(Math.round(a.walked)) + ' — ' + km + ' км';
+  els.summaryCards.textContent = 'Забрано колец: ' + a.claimed + ' · карточек: ' +
+    a.claimed * CFG.RING_CARDS;
+  els.summaryLost.textContent = pending > 0
+    ? 'Незабранных колец: ' + pending + ' — метры сгорят, тапни «Забрать награду» до выхода.'
+    : '';
+  els.summary.classList.remove('hidden');
+}
+
+function finishWalk() {
   state.walks += 1;
   state.active = null;
   save();
-
-  showMainScreen();
   renderStats();
-  showRewards(cards);
+  renderWalk();
+  updateAimChip();
 }
 
 /* ---------------- симулятор ---------------- */
 
-function shiftMe(distM, brg) {
+function simWalk(distM) {
   if (!me) me = { lat: CFG.DEFAULT_CENTER[0], lng: CFG.DEFAULT_CENTER[1], acc: 5 };
-  const p = destination(me, distM, brg);
-  me = { lat: p.lat, lng: p.lng, acc: 5 };
   simulate = true;
-  updateMeMarker();
-  drawIdleCircle();
-  map.panTo([me.lat, me.lng], { animate: true, duration: 0.4 });
-  tick(true);
+  if (!state.active) startWalk();
+  const a = state.active;
+  if (!a) return;
+  a.walked = Math.min(CFG.RING_MAX * CFG.RING_STEP, a.walked + distM);
+  save();
+  renderWalk();
 }
 
 /* ---------------- подарок по ссылке ----------------
@@ -1663,13 +1786,14 @@ function bindUi() {
   els.btnAim.addEventListener('click', openAimOverlay);
   els.btnAimOk.addEventListener('click', applyAim);
 
-  els.btnCancel.addEventListener('click', () => {
-    if (!state.active) return;
-    if (!confirm('Закончить прогулку без награды?')) return;
-    state.active = null;
-    save();
-    showMainScreen();
+  // прогулка: «Закончить» → сводка; из сводки — выйти или продолжить
+  els.btnFinish.addEventListener('click', showSummary);
+  els.btnSummaryOk.addEventListener('click', () => {
+    els.summary.classList.add('hidden');
+    finishWalk();
   });
+  els.btnSummaryCont.addEventListener('click', () => els.summary.classList.add('hidden'));
+  els.btnClaim.addEventListener('click', claimRings);
 
   els.cardInner.addEventListener('click', () => els.cardInner.classList.toggle('flipped'));
   els.btnCardOk.addEventListener('click', hideCard);
@@ -1733,17 +1857,15 @@ function bindUi() {
   // без нативного шаринга «Поделиться» просто копирует ссылку в буфер
   els.btnGiftShare.classList.remove('hidden');
 
-  els.btnSim350.addEventListener('click', () => {
-    shiftMe(CFG.CIRCLE_R + 120, Math.random() * 360);
-  });
+  els.btnSim350.addEventListener('click', () => simWalk(350));
 }
 
 function init() {
   load();
   initSplash();
-  initMap();
   bindUi();
   renderStats();
+  renderWalk();                     // экран колец: покой или незавершённая прогулка
 
   // подарок пришёл ссылкой (?gift=ЦВЕТЫ-3-АИСТ&from=Коля) — экран получателя
   const giftParam = new URLSearchParams(location.search).get('gift');
@@ -1754,7 +1876,7 @@ function init() {
 
   // восстановить незавершённую прогулку
   if (state.active) {
-    drawActive();
+    renderWalk();                   // незавершённая прогулка продолжается с накопленных метров
   } else if (!giftMode) {
     updateAimChip();   // чип «Что собираем?» виден на главном экране сразу
   }
@@ -1764,8 +1886,6 @@ function init() {
   if (debug) {
     els.debug.classList.remove('hidden');
     if (!me) me = { lat: CFG.DEFAULT_CENTER[0], lng: CFG.DEFAULT_CENTER[1], acc: 5 };
-    updateMeMarker();
-    drawIdleCircle();
   }
 
   // получатель подарка GPS не спрашивает — только после «Забрать»

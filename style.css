@@ -34,7 +34,7 @@ html, body {
   overscroll-behavior: none;
 }
 
-#map { position: fixed; inset: 0; z-index: 0; background: #0d0b14; }
+#map { display: none; }   /* карта убрана в v0.101 — элемент оставлен для совместимости */
 
 /* бейдж версии на экране карты: левый нижний угол, тихий */
 #build-badge {
@@ -90,21 +90,122 @@ html, body {
 }
 
 /* ===== HUD прогулки ===== */
-#hud {
-  position: fixed; left: 12px; right: 12px; bottom: calc(16px + var(--safe-b));
-  z-index: 500; display: flex; flex-direction: column; align-items: center; gap: 8px;
-  pointer-events: none;
-}
-#hud > * { pointer-events: auto; }
+/* HUD убран (v0.101): весь статус прогулки — на экране колец */
 
-#hud-text {
-  background: rgba(28,25,38,.92); backdrop-filter: blur(10px);
-  border: 1px solid rgba(124,92,255,.35);
-  border-radius: 14px; padding: 10px 18px;
-  font-size: 15px; font-weight: 600; text-align: center;
-  box-shadow: 0 8px 30px rgba(0,0,0,.45);
+/* ===== экран прогулки «КОЛЬЦА» ===== */
+#walk-screen {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(124,92,255,.12), transparent 60%),
+    var(--bg);
+  padding-top: var(--safe-t);
 }
-#hud-distance { font-size: 13px; color: var(--muted); }
+.w-top {
+  padding: 10px 20px 6px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.w-title { font-size: 19px; font-weight: 700; }
+.w-chips { display: flex; gap: 8px; }
+.chip {
+  font-size: 12px; color: var(--muted); background: rgba(28,25,38,.85);
+  border: 1px solid rgba(255,255,255,.08); border-radius: 20px; padding: 5px 10px;
+}
+.chip b { color: var(--accent-2); font-weight: 600; }
+
+.w-mid {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; min-height: 0;
+}
+.rings-box { position: relative; }
+#rings-svg { display: block; width: min(74vw, 330px); height: auto; }
+.ring-track { stroke: rgba(255,255,255,.07); }
+.ring-done { filter: drop-shadow(0 0 5px currentColor); opacity: .85; }
+.ring-cur  { transition: stroke-dashoffset .45s cubic-bezier(.5,0,.2,1); }
+.ring-pending {
+  filter: drop-shadow(0 0 7px currentColor);
+  animation: ring-wait 1.3s ease-in-out infinite;
+}
+@keyframes ring-wait { 50% { filter: drop-shadow(0 0 14px currentColor); } }
+
+/* вспышка при замыкании/заборе кольца */
+.flash {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, rgba(255,176,32,.35), transparent 60%);
+}
+.flash.go { animation: flash-out .8s ease-out; }
+@keyframes flash-out { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+.w-label { text-align: center; margin-top: 8px; }
+.w-label .big { font-size: 42px; font-weight: 800; letter-spacing: -.5px; }
+.w-label .big small { font-size: 16px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.w-label .sub {
+  font-size: 13px; color: var(--muted); margin-top: 2px;
+  min-height: 1.4em; max-width: 78vw;
+}
+.w-label .sub.ready { color: var(--accent-2); font-weight: 600; }
+
+.w-row { display: flex; gap: 8px; margin-top: 8px; }
+.mini {
+  font-size: 11px; color: var(--muted); background: rgba(28,25,38,.8);
+  border-radius: 14px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.06);
+}
+.mini b { color: var(--ink); font-weight: 600; }
+
+.day-strip { display: flex; gap: 7px; justify-content: center; margin-top: 12px; }
+.day-strip i {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.14); display: block;
+}
+.day-strip i.on {
+  border-color: currentColor; background: currentColor;
+  box-shadow: 0 0 8px currentColor; opacity: .85;
+}
+
+.w-bottom {
+  padding: 14px 20px calc(18px + var(--safe-b));
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+
+/* кнопка «Забрать награду» (как в прототипе otladka/loop_rings_preview.html) */
+.claim-btn {
+  width: 100%; min-height: 60px; border: none; border-radius: 18px; padding: 15px 16px;
+  font-size: 17px; font-weight: 700; color: #fff; font-family: inherit;
+  background: linear-gradient(135deg, #7c5cff, #a06bff);
+  opacity: .28; pointer-events: none; transition: opacity .3s, box-shadow .3s;
+  display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+}
+.claim-btn.ready {
+  opacity: 1; pointer-events: auto; cursor: pointer;
+  box-shadow: 0 6px 24px rgba(124,92,255,.45);
+  animation: claim-pulse 1.4s ease-in-out infinite;
+}
+@keyframes claim-pulse { 50% { box-shadow: 0 6px 34px rgba(255,176,32,.55); } }
+.claim-btn:disabled { pointer-events: none; }
+.claim-btn .dim { font-size: 13px; font-weight: 500; opacity: .75; }
+.claim-btn .mult { background: rgba(255,255,255,.2); border-radius: 8px; padding: 2px 8px; font-size: 14px; }
+.claim-btn .cards-ico { position: relative; width: 26px; height: 20px; display: inline-block; }
+.claim-btn .cards-ico i {
+  position: absolute; width: 14px; height: 19px; border-radius: 3px; background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.45);
+}
+.claim-btn .cards-ico i:first-child { left: 1px; top: 0; transform: rotate(-10deg); }
+.claim-btn .cards-ico i:last-child { left: 11px; top: 1px; transform: rotate(8deg); background: #f5e5c0; }
+
+/* сводка прогулки */
+.summary-box {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  text-align: center; max-width: 320px; width: min(88vw, 320px);
+}
+.summary-box h2 { margin: 0 0 4px; }
+.sum-km { margin: 0; font-size: 26px; font-weight: 800; }
+.sum-cards { margin: 0; font-size: 15px; color: var(--ink); }
+#summary-lost { min-height: 0; font-size: 13px; }
+#summary-lost:not(:empty) {
+  color: var(--accent-2); font-weight: 600; line-height: 1.35;
+  margin-bottom: 4px;
+}
+#summary .primary-btn { margin-top: 8px; }
 
 /* ===== кнопка «Вперед» на главном экране ===== */
 .primary-btn {
@@ -125,32 +226,21 @@ html, body {
 }
 .ghost-btn:active { background: rgba(255,255,255,.05); }
 
-/* подпись рядом с кнопкой «Вперед» */
-#go-hint {
-  position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(126px + var(--safe-b)); z-index: 400;
-  padding: 6px 16px;
-  background: rgba(18,16,26,.78); border: 1px solid rgba(124,92,255,.5);
-  border-radius: 999px;
-  color: var(--ink); font-size: 14px; font-weight: 600;
-  pointer-events: none;
-  white-space: nowrap;
-}
+/* подпись «Выйди за круг» убрана (v0.101) — текст живёт в ring-sub */
 
-/* ===== FAB (кнопка «Вперед») ===== */
+/* ===== кнопка «Вперед» (в потоке экрана колец) ===== */
 .fab {
-  position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(56px + var(--safe-b)); z-index: 400;
-  padding: 16px 30px; border: none; border-radius: 999px;
+  width: 100%; min-height: 60px; border: none; border-radius: 18px; padding: 15px 16px;
   background: linear-gradient(135deg, #7c5cff, #a06bff);
-  color: #fff; font-size: 16px; font-weight: 700; font-family: inherit;
+  color: #fff; font-size: 17px; font-weight: 700; font-family: inherit;
   box-shadow: 0 8px 28px rgba(124,92,255,.45); cursor: pointer;
 }
+.fab:active { transform: translateY(1px); }
 
-/* ===== «Что собираем?»: чип над подсказкой и оверлей выбора ===== */
+/* ===== «Что собираем?»: чип над кнопками и оверлей выбора ===== */
 .aim-chip {
   position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(170px + var(--safe-b)); z-index: 400;
+  bottom: calc(150px + var(--safe-b)); z-index: 400;
   padding: 6px 14px; border: 1px solid rgba(124,92,255,.5); border-radius: 999px;
   background: rgba(18,16,26,.78); color: var(--ink);
   font-size: 13px; font-weight: 600; font-family: inherit;
@@ -786,47 +876,8 @@ html, body {
   padding: 8px 12px; font-size: 12px; font-family: inherit; cursor: pointer;
 }
 
-/* Leaflet поверх тёмного фона */
-.leaflet-container { font-family: inherit; }
+/* Leaflet убран (v0.101) — плитки не грузятся, GPS работает в фоне */
 
-/* «Синяя ночь»: инверсия OSM с синеватым оттенком — светлее и контрастнее прежней */
-.leaflet-tile-pane {
-  filter: invert(.94) hue-rotate(190deg) brightness(1.18) contrast(1.04) saturate(.8);
-}
-.leaflet-control-attribution {
-  background: rgba(18,16,26,.75) !important; color: #9c94ab !important; font-size: 10px !important;
-}
-.leaflet-control-attribution a { color: #b8a8ff !important; }
-
-@media (min-width: 700px) {
-  .fab { left: 50%; }
-}
-
-/* ===== маркеры карты ===== */
-.me-icon { background: none; border: none; }
-
-/* круг квеста: мягкое свечение и лёгкая пульсация границы */
-.home-ring {
-  filter: drop-shadow(0 0 10px rgba(124,92,255,.7));
-  animation: ring-pulse 3s ease-in-out infinite;
-}
-@keyframes ring-pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: .55; }
-}
-
-.me-dot {
-  width: 18px; height: 18px; border-radius: 50%;
-  background: #4ea8ff; border: 3px solid #fff;
-  box-shadow: 0 0 0 4px rgba(78,168,255,.25), 0 2px 8px rgba(0,0,0,.5);
-  animation: me-pulse 2.2s infinite;
-}
-@keyframes me-pulse {
-  0%, 100% { box-shadow: 0 0 0 4px rgba(78,168,255,.25), 0 2px 8px rgba(0,0,0,.5); }
-  50%      { box-shadow: 0 0 0 12px rgba(78,168,255,.06), 0 2px 8px rgba(0,0,0,.5); }
-}
-
-.hud-row { display: flex; gap: 8px; }
 .hud-btn {
   padding: 10px 18px; border-radius: 999px;
   background: rgba(28,25,38,.92); color: var(--ink);
@@ -834,11 +885,6 @@ html, body {
   font-size: 14px; font-family: inherit; cursor: pointer;
 }
 .hud-btn.danger { border-color: rgba(255,92,92,.45); color: #ff9b9b; }
-
-#hud-distance {
-  padding: 3px 10px; border-radius: 999px;
-  background: rgba(18,16,26,.7); backdrop-filter: blur(4px);
-}
 
 /* ===== подарок по ссылке (никаких подарочных кодов) ===== */
 .gift-view {
