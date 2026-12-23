@@ -833,6 +833,15 @@ html, body {
   gap: 10px; width: 100%; margin-top: 14px;
 }
 
+/* пакам «Мотиваторы» — ровно 2 колонки: карточки крупнее, текст читаемее.
+   Класс вешается из openPack() по признаку info.brand */
+.grid--2col {
+  grid-template-columns: repeat(2, 1fr); gap: 12px;
+}
+.grid--2col .mini-card { font-size: 12px; gap: 6px; }
+.grid--2col .mini-no { font-size: 10px; }
+.grid--2col .mini-count { font-size: 10px; }
+
 /* экран карточек одного пака: ширина по контейнеру, иначе shrink-to-fit
    внутри flex-родителя раздувается от картинок и ломает auto-fill
    (одна растянутая колонка вместо трёх) */

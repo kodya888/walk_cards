@@ -7,7 +7,7 @@
 // номер сборки: единственный источник версии для бейджей
 // (заставка + экран карты). При любом пуше правится руками здесь,
 // рядом с VERSION в sw.js
-const BUILD = 'v0.115';
+const BUILD = 'v0.116';
 
 /* Лента «Последние собранные» (v0.106): на списке паков горизонтальная лента
    карточек, собранных за последние RECENT_WINDOW часов, свежая первой.
@@ -950,6 +950,8 @@ function openPack(key) {
     els.collectionTitle.textContent = info.title;
   }
   els.collectionProgress.textContent = `Собрано ${s.got} из ${s.total}`;
+  // пакам «Мотиваторы» (info.brand) — 2 карточки в ряд, крупнее и читаемее
+  els.collectionGrid.classList.toggle('grid--2col', !!info.brand);
   els.btnCollectionBack.classList.remove('hidden');
   els.btnBackup.classList.add('hidden');
   els.btnRestore.classList.add('hidden');
