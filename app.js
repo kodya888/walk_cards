@@ -7,7 +7,7 @@
 // номер сборки: единственный источник версии для бейджей
 // (заставка + экран карты). При любом пуше правится руками здесь,
 // рядом с VERSION в sw.js
-const BUILD = 'v0.118';
+const BUILD = 'v0.119';
 
 /* Лента «Последние собранные» (v0.106): на списке паков горизонтальная лента
    карточек, собранных за последние RECENT_WINDOW часов, свежая первой.
@@ -48,6 +48,11 @@ const CFG = {
 };
 
 const STORE_KEY = 'walk_cards_v1';
+
+/* Тест-режим (?test=1, 2026-12-23): потолок дня отключён (999 карточек) и
+   фильтры скорости/точности не блокируют счёт метров — можно проверять дроп
+   из машины или симулятором. Обычные визиты без ?test=1 работают как прежде. */
+const TEST_MODE = new URLSearchParams(location.search).get('test') === '1';
 
 /* ---------------- состояние ---------------- */
 
@@ -212,9 +217,10 @@ function rollDay() {
   }
 }
 
-/* потолок карточек в день (v0.101): одно число вместо старых лимитов по прогулкам */
+/* потолок карточек в день (v0.101): одно число вместо старых лимитов по прогулкам;
+   в тест-режиме ?test=1 потолка фактически нет (999) */
 function dailyLimit() {
-  return CFG.DAY_CAP;
+  return TEST_MODE ? 999 : CFG.DAY_CAP;
 }
 
 function cardsLeftToday() {
@@ -1345,7 +1351,7 @@ function renderWalk() {
   } else if (pending > 0) {
     els.ringSub.textContent =
       (cardsLeftToday() <= 0
-        ? 'замкнуто колец: ' + pending + ' — потолок дня ' + CFG.DAY_CAP
+        ? 'замкнуто колец: ' + pending + ' — потолок дня ' + dailyLimit()
         : pending === 1 ? 'кольцо замкнуто — награда готова'
                         : 'замкнуто колец: ' + pending + ' — награда готова');
     els.ringSub.classList.add('ready');
@@ -1358,7 +1364,7 @@ function renderWalk() {
   // ряды под кольцами
   els.rowWalked.textContent = fmtDist(walked);
   els.rowCards.textContent = claimed * CFG.RING_CARDS;
-  if (els.rowCap) els.rowCap.textContent = CFG.DAY_CAP;
+  if (els.rowCap) els.rowCap.textContent = dailyLimit();
 
   // лента дня: сколько колец забрано
   els.dayStrip.innerHTML = '';
@@ -1400,7 +1406,7 @@ function renderClaim(pending) {
   if (left <= 0) {
     btn.classList.remove('ready');
     btn.disabled = true;
-    btn.innerHTML = '<span class="dim">Потолок дня — ' + CFG.DAY_CAP +
+    btn.innerHTML = '<span class="dim">Потолок дня — ' + dailyLimit() +
       ' карточек · замкнуто колец: ' + pending + '</span>';
     return;
   }
@@ -1459,7 +1465,7 @@ function tick(force) {
   const accOk = me.acc <= CFG.ACC_MAX;
   const kmh = step / dt * 3.6;
   let added = 0;
-  if (accOk && kmh >= CFG.SPEED_MIN_MS * 3.6 && kmh <= CFG.SPEED_MAX_KMH) {
+  if (TEST_MODE || (accOk && kmh >= CFG.SPEED_MIN_MS * 3.6 && kmh <= CFG.SPEED_MAX_KMH)) {
     added = step;
     a.walked = Math.min(CFG.RING_MAX * CFG.RING_STEP, a.walked + step);
   }
