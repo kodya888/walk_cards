@@ -7,7 +7,7 @@
 // номер сборки: единственный источник версии для бейджей
 // (заставка + экран карты). При любом пуше правится руками здесь,
 // рядом с VERSION в sw.js
-const BUILD = 'v0.104';
+const BUILD = 'v0.105';
 
 const CFG = {
   ACC_MAX: 60,            // GPS-замеры с точностью хуже 60 м дистанцию не пополняют
@@ -1217,7 +1217,6 @@ function renderWalk() {
   // дуги: у ещё не достигнутых колец дуга нулевая (только контур)
   for (let i = 0; i < ringEls.length; i++) {
     const ring = ringEls[i];              // i == 0 — внутреннее (250 м)
-    const tgt = (i + 1) * CFG.RING_STEP;
     const circ = 2 * Math.PI * RING_RADII[i];
     let cls = 'ring-arc', off = circ, extra = 'color:' + RING_COLORS[i];
     if (full >= i + 1) {
@@ -1227,8 +1226,8 @@ function renderWalk() {
         cls = 'ring-pending'; off = 0;    // замкнуто, но не забрано — пульсирует
       }
     } else if (i === full && a) {
-      // текущее: дуга = пройденный остаток к цели
-      const prog = a.walked / tgt;
+      // текущее: дуга = прогресс внутри кольца (от его нуля i*250 до (i+1)*250)
+      const prog = (a.walked - i * CFG.RING_STEP) / CFG.RING_STEP;
       if (prog > 0.01) { cls = 'ring-cur'; off = circ * (1 - prog); }
     }
     ring.setAttribute('class', cls);
