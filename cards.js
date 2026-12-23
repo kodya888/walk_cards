@@ -615,8 +615,173 @@ const CARDS = [
     img: 'img/flowers/24_buket_yarkiy.webp',
     pack: 'flowers',
     rarity: 'common'
+  },
+
+  /* --- ПАК «Турист.Мир-1»: открытки (горизонтальные карточки) ---
+     Необычная форма: фото-окно 1.89 во всю ширину, подпись
+     «Город.Страна» + флаг страны. Поля:
+       thumb   — маленькое фото для сетки коллекции;
+       country — страна (для подписи и флага);
+       flag    — ключ флага из TURIST_FLAGS;
+       no      — номер открытки внутри пака (1..24). */
+  {
+    id: 'turist-01', name: 'Дивеево', img: 'img/turist/01_diveevo.webp',
+    thumb: 'img/turist/thumbs/01_diveevo.webp', pack: 'turist', rarity: 'common',
+    country: 'Россия', flag: 'ru', no: 1,
+    desc: 'Свято-Троицкий собор и Канавка: сюда идут тысячи паломников к Серафиму Саровскому.'
+  },
+  {
+    id: 'turist-02', name: 'Москва', img: 'img/turist/02_moskva.webp',
+    thumb: 'img/turist/thumbs/02_moskva.webp', pack: 'turist', rarity: 'rare',
+    country: 'Россия', flag: 'ru', no: 2,
+    desc: 'Собор Василия Блаженного и Спасская башня утром: город ещё спит, а Кремль уже проснулся.'
+  },
+  {
+    id: 'turist-03', name: 'Санкт-Петербург', img: 'img/turist/03_peterburg.webp',
+    thumb: 'img/turist/thumbs/03_peterburg.webp', pack: 'turist', rarity: 'common',
+    country: 'Россия', flag: 'ru', no: 3,
+    desc: 'Пётр на коне ведёт взглядом к Исаакию: рассветный час на Исаакиевской площади.'
+  },
+  {
+    id: 'turist-04', name: 'Анталия', img: 'img/turist/04_antalya.webp',
+    thumb: 'img/turist/thumbs/04_antalya.webp', pack: 'turist', rarity: 'common',
+    country: 'Турция', flag: 'tr', no: 4,
+    desc: 'Море, пальмы и горы Тавра одним взглядом: панорама города с высоты прогулочного холма.'
+  },
+  {
+    id: 'turist-05', name: 'Голубая мечеть', img: 'img/turist/05_blue_mosque.webp',
+    thumb: 'img/turist/thumbs/05_blue_mosque.webp', pack: 'turist', rarity: 'rare',
+    country: 'Турция', flag: 'tr', no: 5,
+    desc: 'Шесть минаретов и каскад куполов: мечеть Султанахмет над водами Босфора.'
+  },
+  {
+    id: 'turist-06', name: 'Стамбул', img: 'img/turist/06_istanbul.webp',
+    thumb: 'img/turist/thumbs/06_istanbul.webp', pack: 'turist', rarity: 'common',
+    country: 'Турция', flag: 'tr', no: 6,
+    desc: 'Мечеть Сулеймание на холме, паромы у причани: Золотой Рог встречает день.'
+  },
+  {
+    id: 'turist-07', name: 'Каир', img: 'img/turist/07_cairo.webp',
+    thumb: 'img/turist/thumbs/07_cairo.webp', pack: 'turist', rarity: 'common',
+    country: 'Египет', flag: 'eg', no: 7,
+    desc: 'Нил рассекает город надвое: мосты, Каирская башня и купола мечетей — всё с высоты, как на ладони.'
+  },
+  {
+    id: 'turist-08', name: 'Пирамиды Гизы', img: 'img/turist/08_pyramids.webp',
+    thumb: 'img/turist/thumbs/08_pyramids.webp', pack: 'turist', rarity: 'rare',
+    country: 'Египет', flag: 'eg', no: 8,
+    desc: 'Сфикс сторожит пирамиду Хеопса: единственное чудо света, дожившее до наших дней.'
+  },
+  {
+    id: 'turist-09', name: 'Шарм-эль-Шейх', img: 'img/turist/09_sharm.webp',
+    thumb: 'img/turist/thumbs/09_sharm.webp', pack: 'turist', rarity: 'common',
+    country: 'Египет', flag: 'eg', no: 9,
+    desc: 'Бирюза Красного моря, соломенные зонты и горы над бухтой: катера ждут, пока сплывут по ветру.'
+  },
+  {
+    id: 'turist-10', name: 'Бангкок', img: 'img/turist/10_bangkok.webp',
+    thumb: 'img/turist/thumbs/10_bangkok.webp', pack: 'turist', rarity: 'common',
+    country: 'Таиланд', flag: 'th', no: 10,
+    desc: 'Байок-Тауэр на краю, а внизу — развязка скоростных магистралей: город, который никогда не останавливается.'
+  },
+  {
+    id: 'turist-11', name: 'Паттая', img: 'img/turist/11_pattaya.webp',
+    thumb: 'img/turist/thumbs/11_pattaya.webp', pack: 'turist', rarity: 'common',
+    country: 'Таиланд', flag: 'th', no: 11,
+    desc: 'Сиамский залив, катера у причала и линия высоток за городом: курорт растянулся вдоль кромки воды.'
+  },
+  {
+    id: 'turist-12', name: 'Храм рассвета', img: 'img/turist/12_wat_arun.webp',
+    thumb: 'img/turist/thumbs/12_wat_arun.webp', pack: 'turist', rarity: 'rare',
+    country: 'Таиланд', flag: 'th', no: 12,
+    desc: 'Ват Арун — «Храм восходящего солнца»: золотой кхмерский пранг и четыре спутника на берегу Чаопхраи.'
+  },
+  {
+    id: 'turist-13', name: 'Нячанг', img: 'img/turist/13_nyachang.webp',
+    thumb: 'img/turist/thumbs/13_nyachang.webp', pack: 'turist', rarity: 'common',
+    country: 'Вьетнам', flag: 'vn', no: 13,
+    desc: 'Пляж тянется вдоль залива, город встал у подножия гор: курорт, выросший на глазах у моря.'
+  },
+  {
+    id: 'turist-14', name: 'Халонг', img: 'img/turist/14_halong.webp',
+    thumb: 'img/turist/thumbs/14_halong.webp', pack: 'turist', rarity: 'rare',
+    country: 'Вьетнам', flag: 'vn', no: 14,
+    desc: 'Зелёные карстовые скалы, лодки и деревни на воде: залив Халонг в последнем свете.'
+  },
+  {
+    id: 'turist-15', name: 'Ханой', img: 'img/turist/15_hanoi.webp',
+    thumb: 'img/turist/thumbs/15_hanoi.webp', pack: 'turist', rarity: 'common',
+    country: 'Вьетнам', flag: 'vn', no: 15,
+    desc: 'Красный мост над озером, город зажигает окна к ночи: Ханой на закате.'
+  },
+  {
+    id: 'turist-16', name: 'Барселона', img: 'img/turist/16_barcelona.webp',
+    thumb: 'img/turist/thumbs/16_barcelona.webp', pack: 'turist', rarity: 'common',
+    country: 'Испания', flag: 'es', no: 16,
+    desc: 'Черепица, шпили и море в одном кадре: город, который виден целиком — от горы до порта.'
+  },
+  {
+    id: 'turist-17', name: 'Саграда Фамилиа', img: 'img/turist/17_sagrada.webp',
+    thumb: 'img/turist/thumbs/17_sagrada.webp', pack: 'turist', rarity: 'rare',
+    country: 'Испания', flag: 'es', no: 17,
+    desc: 'Витражный лес застыл в камне: собор, который Гауди строил как живое.'
+  },
+  {
+    id: 'turist-18', name: 'Ибица', img: 'img/turist/18_ibiza.webp',
+    thumb: 'img/turist/thumbs/18_ibiza.webp', pack: 'turist', rarity: 'common',
+    country: 'Испания', flag: 'es', no: 18,
+    desc: 'Белые стены, черепичные крыши и лодки в бухте: старый город у самой кромки воды.'
+  },
+  {
+    id: 'turist-19', name: 'Берлин', img: 'img/turist/19_berlin.webp',
+    thumb: 'img/turist/thumbs/19_berlin.webp', pack: 'turist', rarity: 'common',
+    country: 'Германия', flag: 'de', no: 19,
+    desc: 'Шпиль телебашни над Шпрее: старые кварталы, купола и каменный мост в одном кадре.'
+  },
+  {
+    id: 'turist-20', name: 'Гамбург', img: 'img/turist/20_hamburg.webp',
+    thumb: 'img/turist/thumbs/20_hamburg.webp', pack: 'turist', rarity: 'common',
+    country: 'Германия', flag: 'de', no: 20,
+    desc: 'Кирпичные амбары, портовые краны и волнистая крыша концертного зала: город на воде.'
+  },
+  {
+    id: 'turist-21', name: 'Нойшвайнштайн', img: 'img/turist/21_neuschwanstein.webp',
+    thumb: 'img/turist/thumbs/21_neuschwanstein.webp', pack: 'turist', rarity: 'rare',
+    country: 'Германия', flag: 'de', no: 21,
+    desc: 'Замок короля Людвига II на скале над озером Альпзее — тот самый, что стал прототипом замка Disney.'
+  },
+  {
+    id: 'turist-22', name: 'Лиссабон', img: 'img/turist/22_lisboa.webp',
+    thumb: 'img/turist/thumbs/22_lisboa.webp', pack: 'turist', rarity: 'common',
+    country: 'Португалия', flag: 'pt', no: 22,
+    desc: 'Жёлтые аркады площади Терру ду Пау, купола старого города и Тежу внизу: Лиссабон с холма.'
+  },
+  {
+    id: 'turist-23', name: 'Порту', img: 'img/turist/23_porto.webp',
+    thumb: 'img/turist/thumbs/23_porto.webp', pack: 'turist', rarity: 'common',
+    country: 'Португалия', flag: 'pt', no: 23,
+    desc: 'Река Дору, цветные дома Рибейры и винные лодки на воде: старый город напротив нового.'
+  },
+  {
+    id: 'turist-24', name: 'Дворец Пена', img: 'img/turist/24_pena.webp',
+    thumb: 'img/turist/thumbs/24_pena.webp', pack: 'turist', rarity: 'rare',
+    country: 'Португалия', flag: 'pt', no: 24,
+    desc: 'Жёлтый дворец на скале над океаном: романтический замок XIX века — самый посещаемый в Португалии.'
   }
 ];
+
+/* Флаги стран пака «Турист.Мир-1» — маленькие SVG 20x14.
+   Эмодзи-флаги на Windows не рисуются, поэтому рисуем флаг вручную. */
+const TURIST_FLAGS = {
+  ru: '<rect width="20" height="14" fill="#fff"/><rect y="4.67" width="20" height="4.66" fill="#0039A6"/><rect y="9.33" width="20" height="4.67" fill="#D52B1E"/>',
+  tr: '<rect width="20" height="14" fill="#E30A17"/><circle cx="8.2" cy="7" r="3.2" fill="#fff"/><circle cx="9.3" cy="7" r="2.56" fill="#E30A17"/><polygon fill="#fff" points="13,5.4 13.38,6.48 14.52,6.51 13.61,7.2 13.94,8.29 13,7.64 12.06,8.29 12.39,7.2 11.48,6.51 12.62,6.48"/>',
+  eg: '<rect width="20" height="14" fill="#CE1126"/><rect y="4.67" width="20" height="4.66" fill="#fff"/><rect y="9.33" width="20" height="4.67" fill="#000"/><path fill="#C09300" d="M10 5.6c.42 0 .74.26.86.6.32-.2.7-.24 1.04-.12-.28.18-.48.44-.56.74.4-.1.8-.04 1.14.16-.36.1-.66.32-.86.6.18.08.33.24.42.44-.42-.06-.8-.02-1.14.16-.12.24-.4.4-.86.4s-.74-.16-.86-.4c-.34-.18-.72-.22-1.14-.16.09-.2.24-.36.42-.44-.2-.28-.5-.5-.86-.6.34-.2.74-.26 1.14-.16-.08-.3-.28-.56-.56-.74.34-.12.72-.08 1.04.12.12-.34.44-.6.86-.6z"/>',
+  th: '<rect width="20" height="14" fill="#A51931"/><rect y="2.33" width="20" height="2.34" fill="#fff"/><rect y="4.67" width="20" height="4.66" fill="#2D2A4A"/><rect y="9.33" width="20" height="2.34" fill="#fff"/>',
+  vn: '<rect width="20" height="14" fill="#DA251D"/><polygon fill="#FFFF00" points="10,2.6 11.42,5.6 14.7,5.6 12.22,7.44 13.18,10.6 10,8.7 6.82,10.6 7.78,7.44 5.3,5.6 8.58,5.6"/>',
+  es: '<rect width="20" height="14" fill="#AA151B"/><rect y="4.67" width="20" height="4.66" fill="#F1BF00"/>',
+  de: '<rect width="20" height="14" fill="#000000"/><rect y="4.67" width="20" height="4.66" fill="#DD0000"/><rect y="9.33" width="20" height="4.67" fill="#FFCE00"/>',
+  pt: '<rect width="8" height="14" fill="#046A38"/><rect x="8" width="12" height="14" fill="#DA291C"/>'
+};
 
 /* === MUDROST-CARDS START (генератор: tools/mudrost_cards_gen.py) === */
 /* Мудрость «Мотиваторы»: 10 паков, 97 фраз. Сгенерировано
