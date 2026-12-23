@@ -7,7 +7,7 @@
 // номер сборки: единственный источник версии для бейджей
 // (заставка + экран карты). При любом пуше правится руками здесь,
 // рядом с VERSION в sw.js
-const BUILD = 'v0.116';
+const BUILD = 'v0.117';
 
 /* Лента «Последние собранные» (v0.106): на списке паков горизонтальная лента
    карточек, собранных за последние RECENT_WINDOW часов, свежая первой.
@@ -36,13 +36,12 @@ const CFG = {
                           // 1 км = 4 кольца × 3 = ровно 12 — средний вариант (2026-12-23)
   SPEED_MAX_KMH: 12,      // быстрее — считаем, что едет машина: дистанцию не считать
   SPEED_MIN_MS: 0.35,     // медленнее 0,35 м/с — стоит/дрейф в квартире: не считать
-  // режимы сбора «Что собираем?»: paid — пока не продаётся (замок в UI, заглушка
-  // «скоро»); когда появится оплата — unlock хранится отдельно, правится aimUnlocked()
+  // режимы сбора «Что собираем?»: paid — прежняя заглушка «в платной версии»,
+  // с v0.117 открыты все три (правка aimUnlocked() не нужна — flag уже false)
   AIM_MODES: [
     { key: 'random', label: 'Случайно',  paid: false },
     { key: 'x1',     label: 'Выбор ×1',  paid: false },
-    { key: 'x2',     label: 'Выбор ×2',  paid: true },
-    { key: 'x3',     label: 'Выбор ×3',  paid: true }
+    { key: 'x3',     label: 'Выбор ×3',  paid: false }
   ],
   ZOOM: 15.8,             // (карта убрана в v0.101; оставлен для совместимости бэкапов)
   DEFAULT_CENTER: [56.3269, 44.0059] // Нижний Новгород
@@ -95,11 +94,17 @@ function sanitizeState() {
       state.order.push(id);
     }
   });
-  // режим сбора: сломанный (неизвестный режим/пак или платный без unlock) — сбросить
+  // режим сбора: сломанный (неизвестный режим/пак или платный без unlock) — сбросить;
+  // taps — тапов по паку в режиме ×3 (1..3, в ×1 всегда 1), мусор — в 1
   if (state.aim) {
     const ok = CFG.AIM_MODES.some(m => m.key === state.aim.mode && !m.paid)
             && PACK_BY_KEY[state.aim.pack];
     if (!ok) state.aim = null;
+    else {
+      if (state.aim.mode === 'x1') state.aim.taps = 1;
+      if (!Number.isInteger(state.aim.taps) ||
+          state.aim.taps < 1 || state.aim.taps > 3) state.aim.taps = 1;
+    }
   }
 }
 
@@ -1076,11 +1081,12 @@ function aimUnlocked(key) {
 }
 
 // цель для pickRewards: null («Случайно») или { pack, slots }
+// slots = тапов по паку (×1 — всегда 1; ×3 — сколько тапнули, 1..3)
 function aimForReward() {
   const a = state.aim;
   if (!a || !aimUnlocked(a.mode)) return null;
-  const slots = { x1: 1, x2: 2, x3: 3 }[a.mode];
-  if (!slots || !PACK_BY_KEY[a.pack]) return null;
+  const slots = Math.max(1, Math.min(3, a.taps || 1));
+  if (!PACK_BY_KEY[a.pack]) return null;
   return { pack: a.pack, slots };
 }
 
@@ -1089,9 +1095,11 @@ function aimChipText() {
   const a = state.aim;
   if (!a) return 'Случайно';
   const info = aimModeInfo(a.mode);
+  // в ×3 показываем реальный множитель тапов, а не общее имя режима
+  const label = a.mode === 'x3' ? 'Выбор ×' + (a.taps || 1) : info.label;
   const s = packStats(a.pack);
-  if (s.got >= s.total) return info.label + ' · собран';
-  return info.label + ' · ' + (PACK_BY_KEY[a.pack] ? PACK_BY_KEY[a.pack].title : 'Случайно');
+  if (s.got >= s.total) return label + ' · собран';
+  return label + ' · ' + (PACK_BY_KEY[a.pack] ? PACK_BY_KEY[a.pack].title : 'Случайно');
 }
 
 function updateAimChip() {
@@ -1104,14 +1112,15 @@ let aimPick = null;
 
 function openAimOverlay() {
   aimPick = { mode: state.aim ? state.aim.mode : 'random',
-              pack: state.aim ? state.aim.pack : null };
+              pack: state.aim ? state.aim.pack : null,
+              taps: state.aim ? (state.aim.taps || 1) : 1 };
   // сохранённый пак мог собраться — цель перестала быть валидной
   if (state.aim) {
     const s = packStats(state.aim.pack);
     if (s.got >= s.total) {
       state.aim = null;
       save();
-      aimPick = { mode: 'random', pack: null };
+      aimPick = { mode: 'random', pack: null, taps: 1 };
     }
   }
   renderAimModes();
@@ -1135,6 +1144,7 @@ function renderAimModes() {
       if (aimPick.mode === m.key) return;
       aimPick.mode = m.key;
       aimPick.pack = m.key === 'random' ? null : aimPick.pack;
+      aimPick.taps = m.key === 'x3' ? (aimPick.taps || 1) : 1;  // ×2/×3 — только в режиме ×3
       renderAimModes();
       renderAimPacks();
     });
@@ -1163,15 +1173,26 @@ function renderAimPacks() {
 
   list.forEach(p => {
     const s = packStats(p.key);
+    const sel = aimPick.pack === p.key;
     const row = document.createElement('button');
     row.type = 'button';
-    row.className = aimPick.pack === p.key ? 'selected' : '';
+    row.className = sel ? 'selected' : '';
+    // бейдж ×N на выбранном паке: в ×1 всегда ×1, в ×3 — сколько тапнули
+    const mult = sel
+      ? '<span class="aim-pack-mult">×' + (aimPick.mode === 'x3' ? (aimPick.taps || 1) : 1) + '</span>'
+      : '';
     row.innerHTML =
       (p.brand ? '<small class="aim-pack-brand">' + escHtml(p.brand) + '</small>' : '') +
-      '<b class="aim-pack-title">' + escHtml(p.title) + '</b>' +
+      '<b class="aim-pack-title">' + escHtml(p.title) + '</b>' + mult +
       '<span class="aim-pack-prog">Собрано ' + s.got + '/' + s.total + '</span>';
     row.addEventListener('click', () => {
-      aimPick.pack = p.key;
+      // в ×3 повторные тапы по выбранному паку растят множитель: ×1 → ×2 → ×3 → ×1
+      if (aimPick.mode === 'x3' && sel) {
+        aimPick.taps = (aimPick.taps || 1) % 3 + 1;
+      } else {
+        aimPick.pack = p.key;
+        aimPick.taps = 1;
+      }
       renderAimPacks();
     });
     els.aimPacks.appendChild(row);
@@ -1179,8 +1200,8 @@ function renderAimPacks() {
   els.aimNote.textContent =
     {
       x1: 'За прогулку: одна карточка из выбранного пака, остальные — как повезёт.',
-      x2: 'За прогулку: две карточки из выбранного пака, третья — как повезёт.',
-      x3: 'За прогулку: все три карточки — из выбранного пака.'
+      x3: 'Тапай по паку: ×1 — одна карточка из него, ×2 — две, ×3 — все три ' +
+          'карточки. Кончится пак — карточка выпадет случайно.'
     }[aimPick.mode];
   updateAimReady();
 }
@@ -1195,7 +1216,10 @@ function updateAimReady() {
 
 function applyAim() {
   if (aimPick.mode === 'random') state.aim = null;
-  else if (aimPick.pack) state.aim = { mode: aimPick.mode, pack: aimPick.pack };
+  else if (aimPick.pack) {
+    state.aim = { mode: aimPick.mode, pack: aimPick.pack,
+                  taps: aimPick.mode === 'x3' ? (aimPick.taps || 1) : 1 };
+  }
   save();
   els.aimOverlay.classList.add('hidden');
   updateAimChip();
