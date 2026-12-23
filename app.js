@@ -7,7 +7,7 @@
 // номер сборки: единственный источник версии для бейджей
 // (заставка + экран карты). При любом пуше правится руками здесь,
 // рядом с VERSION в sw.js
-const BUILD = 'v0.120';
+const BUILD = 'v0.121';
 
 /* Лента «Последние собранные» (v0.106): на списке паков горизонтальная лента
    карточек, собранных за последние RECENT_WINDOW часов, свежая первой.
@@ -469,6 +469,26 @@ const sceneClass = card =>
   card.scene === 'pink' ? ' pink-scene' :
   card.scene === 'pink2' ? ' pink2-scene' : '';
 
+/* Открытка «Турист»: горизонтальная карточка (фото 1.89 + подпись снизу).
+   Признак — поле shape у карточки (ставится в cards.js для пака 'turist'). */
+const isPostcard = card => !!card && card.shape === 'postcard';
+
+/* Номер на карточке: у открыток — свой номер в паке (card.no),
+   у остальных — сквозной по CARDS. */
+const cardNoText = card =>
+  '№ ' + String(card.no || CARDS.indexOf(card) + 1).padStart(2, '0');
+
+const flagHtml = card => card.flag && TURIST_FLAGS[card.flag]
+  ? '<span class="flag"><svg viewBox="0 0 20 14" xmlns="http://www.w3.org/2000/svg">'
+    + TURIST_FLAGS[card.flag] + '</svg></span>'
+  : '';
+
+/* Подпись открытки «Город.Страна» + флаг — одна на все экраны */
+function postcardTitleHtml(card) {
+  return '<span class="t">' + escHtml(card.name) + '</span>' +
+         '<span class="c">.' + escHtml(card.country) + '</span>' + flagHtml(card);
+}
+
 /** Наполнить «сцену» карточки: цитата, картинка-файл или Lottie-анимация. */
 function fillScene(container, card) {
   container.innerHTML = '';
@@ -676,6 +696,10 @@ function showCard(card, fromGallery = false) {
   els.cardFront.classList.toggle('rare', card.rarity === 'rare');
   els.cardFront.classList.toggle('pink-scene', card.scene === 'pink');
   els.cardFront.classList.toggle('pink2-scene', card.scene === 'pink2');
+  // открытка «Турист»: горизонтальная оболочка и подпись «Город.Страна» + флаг
+  const isP = isPostcard(card);
+  els.cardShell.classList.toggle('postcard', isP);
+  els.cardFront.classList.toggle('postcard', isP);
   // цитатная карточка (мудрость): фото + скрим + цитата вместо сцены и названия
   const isQ = isQuoteCard(card);
   els.cardFront.classList.toggle('quote-face', isQ);
@@ -693,12 +717,13 @@ function showCard(card, fromGallery = false) {
     els.cardLottie.classList.toggle('hidden', !isLottieCard(card));
     if (isLottieCard(card)) makeLottie(els.cardLottie, card.img);
   }
-  els.cardName.textContent = card.name;
+  if (isP) els.cardName.innerHTML = postcardTitleHtml(card);
+  else els.cardName.textContent = card.name;
   const has = state.collection[card.id] || 0;
   els.cardRarity.textContent =
     (card.rarity === 'rare' ? '★ редкая' : 'обычная') +
     (fromGallery && has > 1 ? ' · есть ×' + has : '');
-  els.cardNo.textContent = '№ ' + String(CARDS.indexOf(card) + 1).padStart(2, '0');
+  els.cardNo.textContent = cardNoText(card);
   els.btnCardOk.textContent = fromGallery ? 'Вернуть в галерею' : 'Забрать';
   els.btnCardGift.classList.toggle('hidden', !fromGallery);
   els.cardHint.textContent = fromGallery
@@ -745,17 +770,18 @@ function showRewards(cards, title) {
   function renderCurrent() {
     const card = cards[idx];
     const pack = card.pack || 'gorod';
-    const no = String(CARDS.indexOf(card) + 1).padStart(2, '0');
+    const no = String(card.no || CARDS.indexOf(card) + 1).padStart(2, '0');
     const qFace = isQuoteCard(card);
+    const isP = isPostcard(card);
     els.rewardRow.innerHTML = '';
     const shell = document.createElement('div');
-    shell.className = 'reward-shell';
+    shell.className = 'reward-shell' + (isP ? ' postcard' : '');
     shell.innerHTML =
       '<div class="card-inner flipped">' +
-        '<div class="face card-front' + (card.rarity === 'rare' ? ' rare' : '') + (qFace ? ' quote-face' : '') + sceneClass(card) + '" data-pack="' + pack + '">' +
+        '<div class="face card-front' + (card.rarity === 'rare' ? ' rare' : '') + (qFace ? ' quote-face' : '') + (isP ? ' postcard' : '') + sceneClass(card) + '" data-pack="' + pack + '">' +
           '<span class="card-no">№ ' + no + '</span>' +
           '<div class="card-scene"></div>' +
-          (qFace ? '' : '<div class="card-text">' + card.name + '</div>') +
+          (qFace ? '' : '<div class="card-text">' + (isP ? postcardTitleHtml(card) : card.name) + '</div>') +
           '<span class="card-rarity">' + (card.rarity === 'rare' ? '★ редкая' : 'обычная') + '</span>' +
         '</div>' +
         '<div class="face card-back" data-pack="' + pack + '">' +
@@ -793,18 +819,19 @@ function showRewards(cards, title) {
     els.rewardHint.textContent = 'Прогулка принесла:';
     cards.forEach((card, i) => {
       const pack = card.pack || 'gorod';
-      const no = String(CARDS.indexOf(card) + 1).padStart(2, '0');
+      const no = String(card.no || CARDS.indexOf(card) + 1).padStart(2, '0');
       const qFace = isQuoteCard(card);
+      const isP = isPostcard(card);
       const shell = document.createElement('div');
-      shell.className = 'reward-mini';
+      shell.className = 'reward-mini' + (isP ? ' postcard' : '');
       shell.style.animationDelay = (i * 0.12).toFixed(2) + 's';
       shell.innerHTML =
         '<div class="card-inner">' +
-          '<div class="face card-front' + (card.rarity === 'rare' ? ' rare' : '') + (qFace ? ' quote-face' : '') + sceneClass(card) + '" data-pack="' + pack + '">' +
+          '<div class="face card-front' + (card.rarity === 'rare' ? ' rare' : '') + (qFace ? ' quote-face' : '') + (isP ? ' postcard' : '') + sceneClass(card) + '" data-pack="' + pack + '">' +
             '<span class="card-no">№ ' + no + '</span>' +
             '<div class="card-scene"></div>' +
             (qFace ? '' :
-              '<div class="card-text">' + card.name + '</div>' +
+              '<div class="card-text">' + (isP ? postcardTitleHtml(card) : card.name) + '</div>' +
               '<span class="card-rarity">' + (card.rarity === 'rare' ? '★ редкая' : 'обычная') + '</span>') +
           '</div>' +
         '</div>';
@@ -839,6 +866,7 @@ function showRewards(cards, title) {
     els.rewardRow.querySelectorAll('.reward-mini').forEach(m => {
       const t = m.querySelector('.card-text');
       if (!t) return;                    // цитатные мини-карты без названия
+      if (m.classList.contains('postcard')) return;   // открытки в своей вёрстке
       const inner = t.clientWidth - 9;              // паддинги 2px 4px + запас
       if (inner < 20) return;
       const cs = getComputedStyle(t);
@@ -884,10 +912,15 @@ function makeMiniCard(card) {
   const ownedCount = state.collection[card.id] || 0;
   const el = document.createElement('div');
   const isQ = isQuoteCard(card);
-  el.className = 'mini-card' + (card.rarity === 'rare' ? ' rare' : '') + (isQ ? ' quote-mini' : '') + sceneClass(card);
+  const isP = isPostcard(card);
+  el.className = 'mini-card' + (card.rarity === 'rare' ? ' rare' : '') +
+                 (isP ? ' postcard' : '') + (isQ ? ' quote-mini' : '') + sceneClass(card);
+  // открытка: фото-полоса + подпись «Город.Страна» + флаг
   // цитатная: фото с цитатой во всю карточку, названия нет
-  el.innerHTML = `<div class="mini-scene"></div>` + (isQ ? '' : `<div>${card.name}</div>`) +
-                 `<small class="mini-no">№ ${String(CARDS.indexOf(card) + 1).padStart(2, '0')}</small>`;
+  el.innerHTML = `<div class="mini-scene"></div>` +
+    (isP ? `<div class="mini-cap">${postcardTitleHtml(card)}</div>` :
+           (isQ ? '' : `<div>${card.name}</div>`)) +
+    `<small class="mini-no">${cardNoText(card)}</small>`;
   const scene = el.querySelector('.mini-scene');
   if (isQ) {
     mountQuoteScene(scene, card);
@@ -996,6 +1029,9 @@ function openPack(key) {
   els.collectionProgress.textContent = `Собрано ${s.got} из ${s.total}`;
   // пакам «Мотиваторы» (info.brand) — 2 карточки в ряд, крупнее и читаемее
   els.collectionGrid.classList.toggle('grid--2col', !!info.brand);
+  // пакам-открыткам («Турист») — альбом: 1 колонка, полосы во всю ширину
+  els.collectionGrid.classList.toggle('grid--1col',
+    CARDS.some(c => (c.pack || 'gorod') === key && isPostcard(c)));
   els.btnCollectionBack.classList.remove('hidden');
   els.btnBackup.classList.add('hidden');
   els.btnRestore.classList.add('hidden');
@@ -1614,7 +1650,9 @@ const GIFT_WORD = {
   mudrost7:  { word: 'СЕЙЧАС',   also: ['МОМЕНТ'] },
   mudrost8:  { word: 'ТИШИНА',   also: ['ПОКОЙ'] },
   mudrost9:  { word: 'ЦЕННОСТЬ', also: ['ЦЕННОСТИ'] },
-  mudrost10: { word: 'ДОБРОТА',  also: ['ДОБРО'] }
+  mudrost10: { word: 'ДОБРОТА',  also: ['ДОБРО'] },
+  /* Турист.Мир-1 (открытки) */
+  turist:    { word: 'ТУРИСТ',   also: ['МИР'] }
 };
 const GIFT_CHECK = ['АИСТ', 'БОБР', 'ВОЛК', 'ГНОМ', 'ДЫНЯ', 'ЕРШ'];
 
@@ -1788,6 +1826,10 @@ function openGiftScreen(code) {
   els.fgSub.textContent = from ? 'Подарок от: ' + from : '';
   els.fgSub.classList.toggle('hidden', !from);
   els.fgFront.dataset.pack = fgCard.pack || 'flowers';
+  // открытка «Турист»: горизонтальная оболочка и подпись «Город.Страна» + флаг
+  const isP = isPostcard(fgCard);
+  els.fgShell.classList.toggle('postcard', isP);
+  els.fgFront.classList.toggle('postcard', isP);
   els.fgFront.classList.toggle('quote-face', isQuoteCard(fgCard));
   els.fgName.classList.toggle('hidden', isQuoteCard(fgCard));
   els.fgFront.classList.toggle('pink-scene', fgCard.scene === 'pink');
@@ -1795,8 +1837,9 @@ function openGiftScreen(code) {
   els.fgBack.dataset.pack = fgCard.pack || 'flowers';
   fgMsg = normalizeNote(new URLSearchParams(location.search).get('msg'));
   setCardBackNote(els.fgBackInner, els.fgNote, fgMsg);
-  els.fgNo.textContent = '№ ' + String(CARDS.indexOf(fgCard) + 1).padStart(2, '0');
-  els.fgName.textContent = fgCard.name;
+  els.fgNo.textContent = cardNoText(fgCard);
+  if (isP) els.fgName.innerHTML = postcardTitleHtml(fgCard);
+  else els.fgName.textContent = fgCard.name;
   els.fgDesc.textContent = fgCard.desc || '';
   els.fgDesc.classList.toggle('hidden', !fgCard.desc);
   els.fgRarity.textContent = fgCard.rarity === 'rare' ? '★ редкая' : 'обычная';

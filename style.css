@@ -1165,3 +1165,196 @@ html, body {
   -webkit-overflow-scrolling: touch;
 }
 .recent-row .mini-card { flex: 0 0 92px; width: 92px; }
+
+/* ===== открытки «Турист» (shape: 'postcard') =====
+   Горизонтальная карточка: фото 1.89 во всю ширину, прямые углы (прототип
+   prototip_turist_mir1: 440×~310, итоговая пропорция ~1.42), подпись
+   «Город.Страна» + флаг, редкость справа в строке подписи, описание слева.
+   Лицевая сторона — grid: сцена во всю ширину, затем строка
+   подписи (текст + редкость) и описание. */
+
+/* оболочка крупной открытки: большая карточка, награда, подарок */
+.card-shell.postcard {
+  width: min(94vw, 420px, calc((70dvh - 20px) * 1.42));
+  aspect-ratio: 440 / 310;
+}
+/* открытка = прямые углы (в прототипе без скругления) */
+.card-shell.postcard .face {
+  border-radius: 0;
+}
+.card-front.postcard {
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto auto;
+  grid-template-areas:
+    "scene scene"
+    "text rarity"
+    "desc  desc";
+}
+.card-front.postcard .card-scene {
+  grid-area: scene;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1.89;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(184,134,11,.45);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.55);
+}
+/* фото = окно ровно, без карманов (не contain!) */
+.postcard .card-scene img {
+  width: 100%; height: 100%;
+  max-width: none; max-height: none;
+  object-fit: cover;
+  display: block;
+  filter: none;
+}
+/* номер — штамп на углу фото, как печать на открытке */
+.card-front.postcard .card-no {
+  left: auto; right: 9px; transform: none;
+  top: 7px;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,.65);
+  z-index: 1;
+}
+/* строка подписи: название (Georgia) + страна + флаг */
+.postcard .card-text {
+  grid-area: text;
+  display: flex; align-items: baseline; gap: 6px;
+  width: 100%;
+  text-align: left;
+  font-size: 20px;
+  padding: 8px 14px 0;
+  white-space: nowrap;
+  min-width: 0;
+}
+.postcard .card-text .t { overflow: hidden; text-overflow: ellipsis; }
+.postcard .card-text .c {
+  font-size: 13px; font-weight: 600;
+  letter-spacing: .04em; color: #8a7a55;
+  flex: none;
+}
+.card-front.postcard.rare .card-text .c { color: #a87400; }
+.flag {
+  display: inline-block; flex: none;
+  width: 21px; height: 14px;
+  box-shadow: 0 0 0 1px rgba(58,46,32,.35);
+}
+.flag svg { width: 100%; height: 100%; display: block; }
+/* редкость справа в строке подписи, как в прототипе */
+.postcard .card-rarity {
+  grid-area: rarity;
+  align-self: center;
+  padding: 2px 14px 0 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+/* описание под подписью, от левого края; минимум 2 строки —
+   чтобы открытки были одной высоты */
+.postcard .card-front-desc {
+  grid-area: desc;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #6b5a44;
+  padding: 3px 14px 9px;
+  max-width: 100%;
+  min-height: calc(12px * 1.35 * 2);
+  box-sizing: content-box;
+}
+
+/* награда: падающая открытка крупнее вертикальной */
+.reward-shell.postcard {
+  width: min(80vw, 380px, calc((60dvh - 24px) * 1.42));
+  aspect-ratio: 440 / 310;
+}
+
+/* награда: финальный ряд из трёх мини-открыток — фото-полоса + подпись.
+   Высоту задаёт пропорция оболочки (примерно фото 1.89 + строка подписи),
+   иначе абсолютный .face не даёт карточке высоты */
+.reward-mini.postcard { aspect-ratio: 1.4; }
+.reward-mini.postcard .card-front {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "scene"
+    "text";
+}
+.reward-mini.postcard .card-scene { aspect-ratio: 1.89; }
+.reward-mini.postcard .card-no { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.reward-mini.postcard .card-text {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 9px;
+  padding: 3px 5px 5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* в ряду мини-открыток редкость, флаг и страна не влезают — не показываем,
+   остаётся только название */
+.reward-mini.postcard .card-rarity { display: none; }
+.reward-mini.postcard .flag { display: none; }
+.reward-mini.postcard .card-text .c { display: none; }
+
+/* коллекция: альбом открыток — 1 колонка, полосы во всю ширину */
+.grid--1col { grid-template-columns: 1fr; gap: 12px; }
+.mini-card.postcard {
+  aspect-ratio: auto;
+  border-radius: 0;
+  padding: 0;
+  display: block;
+  text-align: left;
+}
+.mini-card.postcard .mini-scene {
+  width: 100%;
+  aspect-ratio: 1.89;
+  padding: 0;
+  display: block;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(184,134,11,.4);
+}
+.mini-card.postcard .mini-scene img {
+  width: 100%; height: 100%;
+  max-width: none; max-height: none;
+  object-fit: cover;
+  display: block;
+  filter: none;
+}
+.mini-card.postcard .mini-cap {
+  display: flex; align-items: baseline; gap: 6px;
+  min-width: 0;
+  padding: 8px 12px 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px; font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap; overflow: hidden;
+}
+.mini-card.postcard .mini-cap .t { overflow: hidden; text-overflow: ellipsis; }
+.mini-card.postcard .mini-cap .c {
+  font-size: 12px; color: #8a7a55; letter-spacing: .04em; flex: none;
+}
+.mini-card.postcard.rare .mini-cap .c { color: #a87400; }
+.mini-card.postcard .mini-cap .flag { width: 18px; height: 12.6px; align-self: center; }
+/* № — отдельной строкой справа под подписью */
+.mini-card.postcard .mini-no {
+  display: block; width: 100%;
+  padding: 3px 12px 7px;
+  text-align: right;
+  box-sizing: border-box;
+}
+/* открытка в ленте «Последние собранные»: узкая полоса, как остальные */
+.recent-row .mini-card.postcard {
+  flex: 0 0 92px; width: 92px;
+}
+.recent-row .mini-card.postcard .mini-cap { font-size: 12px; padding: 5px 7px 0; gap: 4px; }
+/* в 92px умещается только название: страну и флаг не показываем */
+.recent-row .mini-card.postcard .mini-cap .c,
+.recent-row .mini-card.postcard .mini-cap .flag { display: none; }
+.recent-row .mini-card.postcard .mini-no { padding: 2px 7px 5px; }
+
+/* ===== рубашка пака «Турист.Мир-1» ===== */
+.card-back[data-pack="turist"] { --back-field: #1b3a5c; --mark-ink: #1b3a5c; }
+.card-back[data-pack="turist"] .card-back-mark::before {
+  -webkit-mask-image: url("img/backs/turist_logo.svg");
+  mask-image: url("img/backs/turist_logo.svg");
+}

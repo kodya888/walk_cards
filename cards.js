@@ -783,6 +783,10 @@ const TURIST_FLAGS = {
   pt: '<rect width="8" height="14" fill="#046A38"/><rect x="8" width="12" height="14" fill="#DA291C"/>'
 };
 
+/* Открытки — горизонтальный формат карточки: признак shape = 'postcard',
+   по нему app.js/стили переключают вёрстку (фото 1.89 во всю ширину). */
+CARDS.forEach(c => { if (c.pack === 'turist') c.shape = 'postcard'; });
+
 /* === MUDROST-CARDS START (генератор: tools/mudrost_cards_gen.py) === */
 /* Мудрость «Мотиваторы»: 10 паков, 97 фраз. Сгенерировано
    tools/mudrost_cards_gen.py — руками в этом блоке не править.
@@ -1761,6 +1765,7 @@ const PACKS = [
   { key: 'mudrost8', title: "Тишина в себе", brand: 'МОТИВАТОРЫ' },
   { key: 'mudrost9', title: "Ценности", brand: 'МОТИВАТОРЫ' },
   { key: 'mudrost10', title: "Доброта рядом", brand: 'МОТИВАТОРЫ' },
+  { key: 'turist',   title: 'Турист.Мир-1' },
 ];
 /* === MUDROST-PACKS END === */
 const PACK_BY_KEY = Object.fromEntries(PACKS.map(p => [p.key, p]));
