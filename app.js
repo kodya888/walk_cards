@@ -7,7 +7,7 @@
 // номер сборки: единственный источник версии для бейджей
 // (заставка + экран карты). При любом пуше правится руками здесь,
 // рядом с VERSION в sw.js
-const BUILD = 'v0.114';
+const BUILD = 'v0.115';
 
 /* Лента «Последние собранные» (v0.106): на списке паков горизонтальная лента
    карточек, собранных за последние RECENT_WINDOW часов, свежая первой.
@@ -1280,7 +1280,7 @@ function renderWalk() {
   els.ringSub.classList.remove('ready');
   if (!a) {
     els.ringSub.textContent =
-      'Тапни «Вперед» — гуляй и собирай кольца. Кольцо каждые ' + CFG.RING_STEP + ' м';
+      'Тапни «Вперед» — гуляй и собирай карточки';
   } else if (pending > 0) {
     els.ringSub.textContent =
       (cardsLeftToday() <= 0
@@ -1900,7 +1900,7 @@ function init() {
   initSplash();
   bindUi();
   if (els.ringHint) els.ringHint.textContent =
-    'За каждое кольцо — получи ' + CFG.RING_CARDS + ' карточки';
+    'За каждое кольцо ' + CFG.RING_STEP + ' м — получи ' + CFG.RING_CARDS + ' карточки';
   renderStats();
   renderWalk();                     // экран колец: покой или незавершённая прогулка
 
