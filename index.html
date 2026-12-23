@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="style.css?v=70">
 </head>
 <body>
 
@@ -89,7 +89,7 @@
   </div>
 
   <!-- версия сборки в уголке (число меняется вместе с VERSION в sw.js) -->
-  <span class="spl-ver" aria-hidden="true">v0.101</span>
+  <span class="spl-ver" aria-hidden="true">v0.103</span>
 
   <div class="spl-veil"></div>
 </div>
@@ -99,14 +99,8 @@
      Прогулка: кольца наполняются метрами (GPS в фоне),
      замкнутое кольцо = кнопка «Забрать награду» (3 карточки). -->
 <div id="walk-screen">
-  <div class="w-top">
-    <div class="w-title">Прогулка</div>
-    <div class="w-chips">
-      <div class="chip">🔥 <b id="chip-cards">0</b></div>
-      <div class="chip" id="chip-time">🕑 --:--</div>
-    </div>
-  </div>
-
+  <!-- шапка экрана «Прогулка/🔥/🕑» удалена (v0.103): дублировала верхнюю
+       панель (счётчики + ▦) и налезала на неё — контент начинается ниже неё -->
   <div class="w-mid">
     <div class="rings-box">
       <svg id="rings-svg" class="rings" viewBox="0 0 330 330" aria-hidden="true"></svg>
@@ -127,6 +121,7 @@
   </div>
 
   <div class="w-bottom">
+    <button id="btn-aim" class="aim-chip hidden" type="button">Случайно</button>
     <button id="btn-claim" class="claim-btn hidden" type="button"></button>
     <button id="btn-go" class="fab" type="button">Вперед</button>
     <button id="btn-finish" class="hud-btn danger hidden" type="button">Закончить</button>
@@ -142,8 +137,9 @@
   </div>
 </header>
 
-<!-- «Что собираем?»: чип над кнопками, тапом открывает выбор режима сбора -->
-<button id="btn-aim" class="aim-chip hidden" type="button">Случайно</button>
+<!-- «Что собираем?»: тапом открывает выбор режима сбора.
+     (v0.103: чип встроен в w-bottom вместо fixed-позиции — на экране колец
+     он налезал на плашки «Всего сегодня/Собрано») -->
 
 <!-- выбор режима сбора: Случайно и Выбор ×1 — бесплатные, ×2/×3 — замок (позже платно) -->
 <div id="aim-overlay" class="overlay hidden">
@@ -293,6 +289,6 @@
 
 <script src="vendor/lottie-web/lottie.min.js"></script>
 <script src="cards.js?v=35"></script>
-<script src="app.js?v=74"></script>
+<script src="app.js?v=75"></script>
 </body>
 </html>

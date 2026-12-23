@@ -7,7 +7,7 @@
 // номер сборки: единственный источник версии для бейджей
 // (заставка + экран карты). При любом пуше правится руками здесь,
 // рядом с VERSION в sw.js
-const BUILD = 'v0.102';
+const BUILD = 'v0.103';
 
 const CFG = {
   ACC_MAX: 60,            // GPS-замеры с точностью хуже 60 м дистанцию не пополняют
@@ -241,8 +241,6 @@ const els = {
   btnGo: $('btn-go'),
   btnFinish: $('btn-finish'),
   btnClaim: $('btn-claim'),
-  chipCards: $('chip-cards'),
-  chipTime: $('chip-time'),
   summary: $('summary'),
   summaryKm: $('summary-km'),
   summaryCards: $('summary-cards'),
@@ -1270,11 +1268,8 @@ function renderWalk() {
     els.dayStrip.appendChild(dot);
   }
 
-  // чипы верхней панели
-  els.chipCards.textContent = state.cardsToday;
-  const d = new Date();
-  els.chipTime.textContent = '🕑 ' +
-    String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  /* чипы «🔥/🕑» удалены (v0.103): шапки экрана больше нет,
+     собрано сегодня видно на плашке «Собрано: N · потолок 15» */
 
   // кнопки: «Вперед» (покой) или «Забрать»+«Закончить» (прогулка);
   // во время прогулки выбор сбора не нужен
