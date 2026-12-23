@@ -7,7 +7,7 @@
 // номер сборки: единственный источник версии для бейджей
 // (заставка + экран карты). При любом пуше правится руками здесь,
 // рядом с VERSION в sw.js
-const BUILD = 'v0.119';
+const BUILD = 'v0.120';
 
 /* Лента «Последние собранные» (v0.106): на списке паков горизонтальная лента
    карточек, собранных за последние RECENT_WINDOW часов, свежая первой.
@@ -49,10 +49,27 @@ const CFG = {
 
 const STORE_KEY = 'walk_cards_v1';
 
-/* Тест-режим (?test=1, 2026-12-23): потолок дня отключён (999 карточек) и
-   фильтры скорости/точности не блокируют счёт метров — можно проверять дроп
-   из машины или симулятором. Обычные визиты без ?test=1 работают как прежде. */
-const TEST_MODE = new URLSearchParams(location.search).get('test') === '1';
+/* Тест-режим (v0.120, 2026-12-23): потолок дня отключён (999 карточек) и
+   фильтры скорости/точности не блокируют счёт метров — проверять дроп
+   в том числе из машины. Включается кнопкой 🧪 в коллекции (список паков),
+   состояние хранится отдельно от прогресса — в бэкап не пишется. */
+const TEST_KEY = 'walk_cards_test_v1';
+let TEST_MODE = false;
+
+function loadTestMode() {
+  try { TEST_MODE = localStorage.getItem(TEST_KEY) === '1'; }
+  catch (e) { TEST_MODE = false; }
+}
+
+function setTestMode(on) {
+  TEST_MODE = !!on;
+  try { localStorage.setItem(TEST_KEY, TEST_MODE ? '1' : '0'); } catch (e) {}
+  if (els.btnTest) {
+    els.btnTest.classList.toggle('on', TEST_MODE);
+    els.btnTest.title = TEST_MODE ? 'Тест-режим ВКЛЮЧЁН — лимиты сняты' :
+                                    'Тест-режим — снять лимиты';
+  }
+}
 
 /* ---------------- состояние ---------------- */
 
@@ -134,6 +151,7 @@ function load() {
     }
   } catch (e) {}
   sanitizeState();
+  loadTestMode();
   // Одноразово даём 4 цветочных карточки (пак «Цветы») — партнёр смотрит
   // пак собранным. Флаг не даёт выдать повторно при следующих запусках.
   if (!state.flowersPreviewGranted) {
@@ -313,6 +331,7 @@ const els = {
   btnCollectionBack: $('btn-collection-back'),
   btnCollectionClose: $('btn-collection-close'),
   btnBackup: $('btn-backup'),
+  btnTest: $('btn-test'),
   btnRestore: $('btn-restore'),
   restoreFile: $('restore-file'),
   completeOverlay: $('complete-overlay'),
@@ -906,6 +925,8 @@ function renderCollection() {
   els.btnCollectionBack.classList.add('hidden');
   els.btnBackup.classList.remove('hidden');
   els.btnRestore.classList.remove('hidden');
+  els.btnTest.classList.remove('hidden');
+  setTestMode(TEST_MODE);               // подсветка 🧪 по текущему состоянию
   els.packView.classList.add('hidden');
   els.packsList.classList.remove('hidden');
   openPackKey = null;
@@ -978,6 +999,7 @@ function openPack(key) {
   els.btnCollectionBack.classList.remove('hidden');
   els.btnBackup.classList.add('hidden');
   els.btnRestore.classList.add('hidden');
+  els.btnTest.classList.add('hidden');
   openPackKey = key;
   els.packsList.classList.add('hidden');
   els.packView.classList.remove('hidden');
@@ -1938,6 +1960,11 @@ function bindUi() {
   });
   els.restoreFile.addEventListener('change', () => {
     doRestore(els.restoreFile.files && els.restoreFile.files[0]);
+  });
+  // тест-режим: тап по 🧪 в списке паков — лимиты дня и фильтры движения вкл/выкл
+  els.btnTest.addEventListener('click', () => {
+    setTestMode(!TEST_MODE);
+    if (state.active) renderWalk();     // надписи о потолке обновить сразу
   });
   els.btnCompleteOk.addEventListener('click', () => els.completeOverlay.classList.add('hidden'));
 
