@@ -115,9 +115,10 @@ html, body {
   align-items: center; justify-content: center; gap: 6px; min-height: 0;
 }
 .rings-box { position: relative; }
-/* подпись под кольцами: сколько карточек за одно кольцо (текст из CFG.RING_CARDS) */
+/* подпись под строкой «Кольцо каждые 250 м»: сколько карточек за кольцо
+   (текст из CFG.RING_CARDS) */
 .rings-hint {
-  font-size: 12px; color: var(--muted); margin-top: 2px;
+  font-size: 12px; color: var(--muted); margin-top: 4px;
   padding: 3px 12px; background: rgba(28,25,38,.8);
   border: 1px solid rgba(255,255,255,.06); border-radius: 12px;
 }
