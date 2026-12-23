@@ -1606,8 +1606,9 @@ const CARD_BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
  * Награда за прогулку — до 3 карточек.
  * mode: 'circle' | 'point' | 'route'
  * frac: насколько далеко ушёл от минимума (0..1) — чем дальше, тем выше шанс редкой
- * aim: null («Случайно») или { pack: key, slots: 1..3 } — «Выбор ×N»:
- *      N карточек из целевого пака, остальные слоты — как в обычном дропе.
+ * aim: null («Случайно») или { packs: [пак на каждый слот, 1..3] } — «Выбор ×N»:
+ *      карточка слота i — из пака packs[i]; кончился пак (или собран) —
+ *      его слот уходит в общий случайный пул.
  *
  * Правила:
  *  - собранный пак («Коллекция собрана») больше не выпадает вообще — дублей нет;
@@ -1653,16 +1654,18 @@ function pickRewards(mode, frac = 0, aim = null, count = 3) {
   const out = [];
   let remain = Math.max(1, count | 0);
 
-  // «Выбор ×N»: первые слоты — из целевого пака (несобранного; иначе цель игнорируется)
-  if (aim && aim.slots > 0 && aim.slots <= 3 && packUnowned(aim.pack).length) {
-    for (let i = 0; i < aim.slots && remain > 0; i++) {
-      const card = pickFromPack(aim.pack);
-      if (!card) break;                       // пак кончился — остаток в общий пул
-      out.push(card);
-      remain--;
+  // «Выбор ×N»: слот i — из пака aim.packs[i]; пак кончился или собран —
+  // слот не так просто пропадает: его заполняет добор из случайных паков ниже
+  const aimPacks = aim && Array.isArray(aim.packs)
+    ? aim.packs.filter(pk => PACK_BY_KEY[pk]) : null;
+  if (aimPacks && aimPacks.length) {
+    for (const pk of aimPacks) {
+      if (!remain) break;
+      const card = pickFromPack(pk);
+      if (card) { out.push(card); remain--; }
     }
-    // случайные слоты добирают из других паков
-    const others = packs.filter(p => p !== aim.pack);
+    // добор: освободившиеся и недостающие слоты — из случайных паков
+    const others = packs.filter(p => !aimPacks.includes(p));
     for (const p of others) {
       if (!remain) break;
       const card = pickFromPack(p);
