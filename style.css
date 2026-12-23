@@ -1125,3 +1125,19 @@ html, body {
 .card-back[data-pack="mudrost8"]  { --back-field: #556f8a; --mark-ink: #556f8a; }
 .card-back[data-pack="mudrost9"]  { --back-field: #8f5a2f; --mark-ink: #8f5a2f; }
 .card-back[data-pack="mudrost10"] { --back-field: #5f3f5d; --mark-ink: #5f3f5d; }
+
+/* лента «Последние собранные» (v0.106): горизонтальный ряд над плитками паков,
+   листается вбок свайпом; карточки чуть уже, чем в сетке пака */
+.recent-col { width: 100%; }
+.recent-title {
+  margin: 0 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px; font-weight: 600;
+  color: var(--ink); opacity: .8;
+}
+.recent-row {
+  display: flex; gap: 10px; overflow-x: auto;
+  padding: 2px 2px 10px;   /* тень нижнего края карточек не обрезается */
+  -webkit-overflow-scrolling: touch;
+}
+.recent-row .mini-card { flex: 0 0 92px; width: 92px; }

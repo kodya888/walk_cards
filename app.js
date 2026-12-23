@@ -7,7 +7,15 @@
 // номер сборки: единственный источник версии для бейджей
 // (заставка + экран карты). При любом пуше правится руками здесь,
 // рядом с VERSION в sw.js
-const BUILD = 'v0.105';
+const BUILD = 'v0.106';
+
+/* Лента «Последние собранные» (v0.106): на списке паков горизонтальная лента
+   карточек, собранных за последние RECENT_WINDOW часов, свежая первой.
+   ОТКАТ: поставить SHOW_RECENT = false и поднять версии — секция исчезнет,
+   остальное не трогается. Или откатить данный коммит целиком. */
+const SHOW_RECENT = true;
+const RECENT_WINDOW = 48 * 3600 * 1000;   // 48 часов («сегодня-вчера»)
+const RECENT_MAX = 20;                    // потолок карточек в ленте
 
 const CFG = {
   ACC_MAX: 60,            // GPS-замеры с точностью хуже 60 м дистанцию не пополняют
@@ -873,6 +881,32 @@ function renderCollection() {
   els.packsList.classList.remove('hidden');
   openPackKey = null;
   els.packsList.innerHTML = '';
+
+  /* Лента «Последние собранные» (v0.106): карточки со свежим collectedAt
+     за 48 ч, независимо от пака. Рисуем до плиток паков. Тап по карточке —
+     стандартный клик makeMiniCard (большой оверлей); galleryList = лента,
+     поэтому листание влево-вправо идёт по самой ленте. */
+  let recentShown = [];
+  if (SHOW_RECENT) {
+    const now = Date.now();
+    recentShown = Object.keys(state.collectedAt)
+      .filter(id => state.collection[id] > 0 && CARD_BY_ID[id] &&
+                    now - (state.collectedAt[id] || 0) <= RECENT_WINDOW)
+      .sort((a, b) => (state.collectedAt[b] || 0) - (state.collectedAt[a] || 0))
+      .slice(0, RECENT_MAX)
+      .map(id => CARD_BY_ID[id]);
+    if (recentShown.length) {
+      galleryList = recentShown;      // листание в оверлее — по ленте
+      const sec = document.createElement('div');
+      sec.className = 'recent-col';
+      sec.innerHTML = '<h3 class="recent-title">Последние собранные</h3>';
+      const row = document.createElement('div');
+      row.className = 'recent-row';
+      recentShown.forEach(c => row.appendChild(makeMiniCard(c)));
+      sec.appendChild(row);
+      els.packsList.appendChild(sec);
+    }
+  }
 
   PACKS.forEach(p => {
     const s = packStats(p.key);
