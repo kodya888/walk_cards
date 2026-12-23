@@ -7,7 +7,7 @@
 // номер сборки: единственный источник версии для бейджей
 // (заставка + экран карты). При любом пуше правится руками здесь,
 // рядом с VERSION в sw.js
-const BUILD = 'v0.112';
+const BUILD = 'v0.113';
 
 /* Лента «Последние собранные» (v0.106): на списке паков горизонтальная лента
    карточек, собранных за последние RECENT_WINDOW часов, свежая первой.
@@ -249,6 +249,7 @@ const els = {
   ringSub: $('ring-sub'),
   rowWalked: $('row-walked'),
   rowCards: $('row-cards'),
+  ringHint: $('ring-hint'),
   rowCap: $('row-cap'),
   dayStrip: $('day-strip'),
   btnGo: $('btn-go'),
@@ -1898,6 +1899,8 @@ function init() {
   load();
   initSplash();
   bindUi();
+  if (els.ringHint) els.ringHint.textContent =
+    'За каждое кольцо — получи ' + CFG.RING_CARDS + ' карточки';
   renderStats();
   renderWalk();                     // экран колец: покой или незавершённая прогулка
 
