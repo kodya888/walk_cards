@@ -952,6 +952,7 @@ html, body {
   z-index: 2;
   font-family: 'Montserrat', sans-serif;
   font-size: 10.5px; font-weight: 600; letter-spacing: .07em;
+  white-space: nowrap;   /* дата всегда в одну строку («20.12.26 вс 18:04») */
   color: rgba(255,255,255,.88);
   background: rgba(255,255,255,.15);
   border: 1px solid rgba(255,255,255,.38);
